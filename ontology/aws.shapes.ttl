@@ -242,3 +242,51 @@
         sh:severity sh:Violation ;
         sh:message "If present, an identity's administrator flag must be a single boolean." ;
     ] .
+
+# An access point is attached to exactly one bucket, set when it is created:
+# https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html
+:S3AccessPointShape a sh:NodeShape ;
+    sh:targetClass :S3AccessPoint ;
+    sh:property [
+        sh:path :accessPointFor ;
+        sh:class :S3Bucket ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "An S3 access point provides access to exactly one bucket." ;
+    ] .
+
+# Enumerated values from the service APIs (CertificateDetail.Type, FileSystem.FileSystemType,
+# CollectionDetail.type). sh:pattern rather than sh:in, for the reason given at ActionShape.
+:ACMCertificateShape a sh:NodeShape ;
+    sh:targetClass :ACMCertificate ;
+    sh:property [
+        sh:path :certificateType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:pattern "^(AMAZON_ISSUED|PRIVATE|IMPORTED)$" ;
+        sh:severity sh:Violation ;
+        sh:message "An ACM certificate's type must be AMAZON_ISSUED, PRIVATE or IMPORTED." ;
+    ] .
+
+:FSxFileSystemShape a sh:NodeShape ;
+    sh:targetClass :FSxFileSystem ;
+    sh:property [
+        sh:path :fileSystemType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:pattern "^(WINDOWS|LUSTRE|ONTAP|OPENZFS)$" ;
+        sh:severity sh:Violation ;
+        sh:message "An FSx file system's type must be WINDOWS, LUSTRE, ONTAP or OPENZFS." ;
+    ] .
+
+:OpenSearchServerlessCollectionShape a sh:NodeShape ;
+    sh:targetClass :OpenSearchServerlessCollection ;
+    sh:property [
+        sh:path :collectionType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
+        sh:severity sh:Violation ;
+        sh:message "An OpenSearch Serverless collection's type must be SEARCH, TIMESERIES or VECTORSEARCH." ;
+    ] .

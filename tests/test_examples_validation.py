@@ -219,6 +219,44 @@ class TestExamplesValidation(BaseOntologyTest):
         ]
         self.assertEqual(unpaired, [], "Access levels asserted without hasEffectiveAccess")
 
+    # ARN structure per class, from the "Resource types" tables of the Service Authorization
+    # Reference (https://docs.aws.amazon.com/service-authorization/latest/reference/), checked
+    # when these classes were added from the coverage monitor's proposals. Global Accelerator,
+    # Cloud WAN (networkmanager) and IPAM ARNs have an empty region; Neptune uses the rds prefix.
+    MONITOR_ROUND_ARNS = {
+        "ACMCertificate": r"arn:aws:acm:[a-z0-9-]+:\d{12}:certificate/[^/]+",
+        "PrivateCertificateAuthority": r"arn:aws:acm-pca:[a-z0-9-]+:\d{12}:certificate-authority/[^/]+",
+        "RolesAnywhereTrustAnchor": r"arn:aws:rolesanywhere:[a-z0-9-]+:\d{12}:trust-anchor/[^/]+",
+        "IAMAccessAnalyzer": r"arn:aws:access-analyzer:[a-z0-9-]+:\d{12}:analyzer/[^/]+",
+        "NetworkFirewall": r"arn:aws:network-firewall:[a-z0-9-]+:\d{12}:firewall/[^/]+",
+        "BackupVault": r"arn:aws:backup:[a-z0-9-]+:\d{12}:backup-vault:[^:/]+",
+        "FSxFileSystem": r"arn:aws:fsx:[a-z0-9-]+:\d{12}:file-system/[^/]+",
+        "S3AccessPoint": r"arn:aws:s3:[a-z0-9-]+:\d{12}:accesspoint/[^/]+",
+        "NeptuneCluster": r"arn:aws:rds:[a-z0-9-]+:\d{12}:cluster:[^:/]+",
+        "ElastiCacheServerlessCache": r"arn:aws:elasticache:[a-z0-9-]+:\d{12}:serverlesscache:[^:/]+",
+        "AuroraDSQLCluster": r"arn:aws:dsql:[a-z0-9-]+:\d{12}:cluster/[^/]+",
+        "MSKCluster": r"arn:aws:kafka:[a-z0-9-]+:\d{12}:cluster/[^/]+/[^/]+",
+        "OpenSearchServerlessCollection": r"arn:aws:aoss:[a-z0-9-]+:\d{12}:collection/[^/]+",
+        "Route53ResolverEndpoint": r"arn:aws:route53resolver:[a-z0-9-]+:\d{12}:resolver-endpoint/[^/]+",
+        "VPCLatticeService": r"arn:aws:vpc-lattice:[a-z0-9-]+:\d{12}:service/[^/]+",
+        "GlobalAccelerator": r"arn:aws:globalaccelerator::\d{12}:accelerator/[^/]+",
+        "CloudWANCoreNetwork": r"arn:aws:networkmanager::\d{12}:core-network/[^/]+",
+        "IPAM": r"arn:aws:ec2::\d{12}:ipam/[^/]+",
+    }
+
+    def test_monitor_round_classes_have_examples_with_documented_arns(self):
+        """Each class added from the monitor's proposals has an example whose ARN has AWS's structure."""
+        for name, pattern in self.MONITOR_ROUND_ARNS.items():
+            with self.subTest(cls=name):
+                cls = self.aws[name]
+                self.assertIn((cls, RDF.type, OWL.Class), self.ontology)
+                instances = list(self.examples.subjects(RDF.type, cls))
+                self.assertGreater(len(instances), 0, f"No example of {name}")
+                for inst in instances:
+                    arns = [str(a) for a in self.examples.objects(inst, self.aws["arn"])]
+                    self.assertEqual(len(arns), 1, f"{inst} should have one ARN")
+                    self.assertRegex(arns[0], f"^{pattern}$")
+
     def test_consistent_labeling(self):
         """Test that examples have consistent labeling."""
         # All instances should have labels

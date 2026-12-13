@@ -9,8 +9,8 @@ A comprehensive semantic ontology for Amazon Web Services (AWS) resources and th
 
 The AWS Ontology is a semantic web resource that:
 
-- **Models 163 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
-- **Defines 165 object properties and 125 datatype properties**, including temporal, cost, and compliance relationships
+- **Models 181 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
+- **Defines 172 object properties and 131 datatype properties**, including temporal, cost, and compliance relationships
 - **Ships 213 example instances** with sanitized, realistic AWS configurations
 - **Is published in two synchronized serializations** (Turtle and RDF/XML), verified triple-for-triple identical
 - **Includes semantic constraints** (cardinality restrictions, disjoint categories, inverse and sub-properties) and SHACL shapes for closed-world validation of instance data
@@ -20,11 +20,11 @@ The AWS Ontology is a semantic web resource that:
 
 | Metric | Count |
 |--------|-------|
-| **Total Triples** | 2,312 |
-| **Classes** | 163 |
-| **Object Properties** | 165 |
-| **Datatype Properties** | 125 |
-| **Example Instances** | 213 |
+| **Total Triples** | 2,455 |
+| **Classes** | 181 |
+| **Object Properties** | 172 |
+| **Datatype Properties** | 131 |
+| **Example Instances** | 232 |
 
 ## Namespace and Versioning
 
@@ -157,7 +157,7 @@ graph TB
 
 ### Core Service Categories
 - **Deployment & CI/CD**: CloudFormation (Stacks, StackSets, Change Sets), CodePipeline (Pipelines, Stages)
-- **Analytics**: Glue (Databases, Tables, Crawlers, Jobs), Athena (WorkGroups, Data Catalogs, Query Executions), Kinesis (Streams, Firehose, Analytics Applications), EMR (Clusters, Steps, Notebooks), OpenSearch (Domains, Indexes)
+- **Analytics**: Glue (Databases, Tables, Crawlers, Jobs), Athena (WorkGroups, Data Catalogs, Query Executions), Kinesis (Streams, Firehose, Analytics Applications), EMR (Clusters, Steps, Notebooks), OpenSearch (Domains, Indexes, Serverless Collections), MSK Clusters
 - **AI/Generative AI**: Bedrock Foundation Models, Agents, Knowledge Bases, Guardrails; SageMaker Notebooks, Training Jobs, Models, Endpoints
 - **Workforce Identity**: IAM Identity Center Instances, Permission Sets, Account Assignments
 - **Consumer Identity**: Cognito User/Identity Pools, Identity Providers (SAML/OIDC/social), IAM SAML/OIDC Providers
@@ -166,11 +166,11 @@ graph TB
 - **Container Services**: ECS, EKS, Fargate, ECR
 - **API & Integration**: API Gateway, Step Functions, EventBridge, SNS, SQS
 - **Compute**: EC2, Lambda, Auto Scaling Groups
-- **Storage**: S3, EBS, EFS, RDS Clusters & Snapshots
-- **Database**: DynamoDB, DocumentDB, Redshift, RDS, ElastiCache
-- **Networking**: VPC, Security Groups, Load Balancers, Elastic IPs, NAT/Internet Gateways, VPC Endpoints, Route 53, Transit Gateway, Direct Connect (Gateways, Connections, Virtual Interfaces)
-- **Identity & Access**: IAM Users, Roles, Policies, Instance Profiles
-- **Security**: KMS Keys & Aliases, Secrets Manager, Network ACLs, Security Group Rules, WAF (Web ACLs, Rule Groups, IP Sets)
+- **Storage**: S3 (Buckets, Access Points), EBS, EFS, FSx, RDS Clusters & Snapshots, Backup Vaults
+- **Database**: DynamoDB, DocumentDB, Redshift, RDS, ElastiCache (including Serverless Caches), Neptune, Aurora DSQL
+- **Networking**: VPC, Security Groups, Load Balancers, Elastic IPs, NAT/Internet Gateways, VPC Endpoints, Route 53 (including Resolver Endpoints), Transit Gateway, Direct Connect (Gateways, Connections, Virtual Interfaces), VPC Lattice, Global Accelerator, Cloud WAN, IPAM
+- **Identity & Access**: IAM Users, Roles, Policies, Instance Profiles, IAM Roles Anywhere Trust Anchors
+- **Security**: KMS Keys & Aliases, Secrets Manager, Network ACLs, Security Group Rules, WAF (Web ACLs, Rule Groups, IP Sets), Network Firewall, ACM Certificates, Private Certificate Authorities, IAM Access Analyzer
 - **Content Delivery**: CloudFront Distributions
 - **Monitoring**: CloudWatch, CloudTrail, Systems Manager, AWS Config (Rules, Configuration Recorder, Conformance Packs)
 
@@ -265,7 +265,7 @@ open ontology/aws.owl
 ```
 
 **Key Protégé Features:**
-- **Class Hierarchy**: Browse 163 AWS resource classes
+- **Class Hierarchy**: Browse 181 AWS resource classes
 - **Object Properties**: Explore 165 relationship types
 - **Reasoning**: Validate with HermiT reasoner
 - **OntoGraf**: Visualize relationships graphically
