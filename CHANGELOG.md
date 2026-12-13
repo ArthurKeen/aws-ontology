@@ -67,8 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each new ontology coverage proposal PR carries forward the proposal files of earlier open
   proposal PRs and then closes them (deleting their branches), so only one proposal is open and no
   unreviewed finding is lost. Only the monitor's own PRs are touched (labelled
-  `ontology-proposal`, from an `ontology-proposal/` branch); one with commits by anyone else stays
-  open. Runs no longer overlap (`concurrency` group), and a run with no findings changes nothing.
+  `ontology-proposal`, from an `ontology-proposal/` branch); one that anyone has committed to,
+  reviewed or commented on stays open, as does one that changes while a run is carrying it. Runs no
+  longer overlap (`concurrency` group), and a run with no findings changes nothing.
 - `w3id/arango-solutions/` now follows w3id.org's current rules and matches what was submitted
   as perma-id/w3id.org#7517: it lives at `ids/arango-solutions/` there, the `.htaccess` names a
   maintainer with a GitHub username, drops the `Options` line, redirects the namespace root to the
