@@ -1,22 +1,30 @@
-# w3id.org redirects for https://w3id.org/arango-solutions/
-# Source of truth for the file submitted to https://github.com/perma-id/w3id.org
-# (as arango-solutions/.htaccess). See w3id/README.md.
+# # /arango-solutions/
+#
+# Permanent identifiers for ontologies published by Arango
+# (https://github.com/arango-solutions-org).
+#
+# https://w3id.org/arango-solutions/aws-ontology is the AWS Ontology
+# (https://github.com/arango-solutions-org/aws-ontology). Its term IRIs are hash IRIs
+# (aws-ontology#EC2Instance); the fragment never reaches the server, so every term resolves
+# through the rules for the ontology document itself.
+#
+# Source of truth: w3id/arango-solutions/ in https://github.com/arango-solutions-org/aws-ontology
+#
+# ## Contact
+# This space is administered by:
+#
+# Arthur Keen
+# GitHub username: ArthurKeen
 
-Options +FollowSymLinks
 RewriteEngine on
 
-# --- AWS Ontology --------------------------------------------------------------------------
-# Term IRIs are hash IRIs (aws-ontology#EC2Instance); the fragment never reaches the server,
-# so every term resolves through the rules for the ontology document itself.
+# The namespace root: the GitHub organization
+RewriteRule ^$ https://github.com/arango-solutions-org [R=302,L]
 
-# Example instances
-RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
-RewriteRule ^aws-ontology/examples/?$ https://raw.githubusercontent.com/arango-solutions-org/aws-ontology/main/ontology/examples.ttl [R=303,L]
-RewriteCond %{HTTP_ACCEPT} text/html
-RewriteRule ^aws-ontology/examples/?$ https://github.com/arango-solutions-org/aws-ontology/blob/main/ontology/examples.ttl [R=302,L]
+# Example instances (Turtle only)
 RewriteRule ^aws-ontology/examples/?$ https://raw.githubusercontent.com/arango-solutions-org/aws-ontology/main/ontology/examples.ttl [R=303,L]
 
-# Version IRIs, e.g. aws-ontology/0.6.0 -> the tagged release v0.6.0
+# Version IRIs, e.g. aws-ontology/0.6.0: the files at release tag v0.6.0; the release page for browsers
 RewriteCond %{HTTP_ACCEPT} application/rdf\+xml
 RewriteRule ^aws-ontology/([0-9]+\.[0-9]+\.[0-9]+)/?$ https://raw.githubusercontent.com/arango-solutions-org/aws-ontology/v$1/ontology/aws.owl [R=303,L]
 RewriteCond %{HTTP_ACCEPT} text/html

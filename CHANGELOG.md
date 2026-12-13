@@ -64,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   new `WebApplicationTaskRole`. PRD v2.4 adds it to REQ-042.
 
 ### Changed
+- `w3id/arango-solutions/` now follows w3id.org's current rules and matches what was submitted
+  as perma-id/w3id.org#7517: it lives at `ids/arango-solutions/` there, the `.htaccess` names a
+  maintainer with a GitHub username, drops the `Options` line, redirects the namespace root to the
+  GitHub organization, and serves the examples as Turtle only.
 - The ontology coverage monitor assigns its proposal PRs to `plosiewicz` (override with a
   `MONITOR_ASSIGNEE` repository variable; if assigning fails the PR is still opened). Each run's
   proposal is identified by date, run number and attempt, which name its file, heading, branch and
