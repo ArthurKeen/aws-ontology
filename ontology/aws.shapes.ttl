@@ -243,17 +243,19 @@
         sh:message "If present, an identity's administrator flag must be a single boolean." ;
     ] .
 
-# An access point is attached to exactly one bucket, set when it is created:
+# An access point is attached to exactly one data source, a bucket or an FSx volume, set when
+# it is created and not changeable:
 # https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html
+# https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/s3accesspoints-for-FSx.html
+# No sh:class: FSx volumes have no class here yet, so the range is AWSResource.
 :S3AccessPointShape a sh:NodeShape ;
     sh:targetClass :S3AccessPoint ;
     sh:property [
         sh:path :accessPointFor ;
-        sh:class :S3Bucket ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "An S3 access point provides access to exactly one bucket." ;
+        sh:message "An S3 access point provides access to exactly one data source (a bucket or an FSx volume)." ;
     ] .
 
 # Enumerated values from the service APIs (CertificateDetail.Type, FileSystem.FileSystemType,

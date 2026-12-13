@@ -10,8 +10,8 @@ A comprehensive semantic ontology for Amazon Web Services (AWS) resources and th
 The AWS Ontology is a semantic web resource that:
 
 - **Models 181 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
-- **Defines 172 object properties and 131 datatype properties**, including temporal, cost, and compliance relationships
-- **Ships 213 example instances** with sanitized, realistic AWS configurations
+- **Defines 173 object properties and 131 datatype properties**, including temporal, cost, and compliance relationships
+- **Ships 232 example instances** with sanitized, realistic AWS configurations
 - **Is published in two synchronized serializations** (Turtle and RDF/XML), verified triple-for-triple identical
 - **Includes semantic constraints** (cardinality restrictions, disjoint categories, inverse and sub-properties) and SHACL shapes for closed-world validation of instance data
 - **Is verified in CI** by the HermiT OWL 2 DL reasoner (ontology + examples are consistent), SHACL validation, and a test suite
@@ -20,9 +20,9 @@ The AWS Ontology is a semantic web resource that:
 
 | Metric | Count |
 |--------|-------|
-| **Total Triples** | 2,455 |
+| **Total Triples** | 2,460 |
 | **Classes** | 181 |
-| **Object Properties** | 172 |
+| **Object Properties** | 173 |
 | **Datatype Properties** | 131 |
 | **Example Instances** | 232 |
 
@@ -266,7 +266,7 @@ open ontology/aws.owl
 
 **Key Protégé Features:**
 - **Class Hierarchy**: Browse 181 AWS resource classes
-- **Object Properties**: Explore 165 relationship types
+- **Object Properties**: Explore 173 relationship types
 - **Reasoning**: Validate with HermiT reasoner
 - **OntoGraf**: Visualize relationships graphically
 - **SPARQL**: Test queries from our examples

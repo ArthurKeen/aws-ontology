@@ -55,8 +55,8 @@ The tool creates the database if needed and imports into a named graph (default
 | `rpt` | `rdf_to_arangodb_by_rpt` | Generic resource / literal collections and a `Statement` edge collection — every triple preserved | Lossless round-tripping back to RDF |
 | `lpg` | `rdf_to_arangodb_by_lpg` | A single `Node` collection and a single `Edge` collection | Tools that expect one vertex and one edge collection |
 
-For the ontology plus examples (about 3,300 triples), PGT produces roughly 260 collections and
-2,500 documents in about a second.
+Measured at v0.6.0, the ontology plus examples (about 3,300 triples then, about 3,700 now) gave
+roughly 260 collections and 2,500 documents with PGT, in about a second.
 
 ## 4. Querying a PGT import
 

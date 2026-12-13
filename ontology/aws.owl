@@ -1021,7 +1021,7 @@
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#S3AccessPoint">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
-    <rdfs:comment>A named network endpoint with its own access policy, attached to exactly one S3 bucket; it can be restricted to requests from one VPC</rdfs:comment>
+    <rdfs:comment>A named network endpoint with its own access policy, attached to exactly one data source: an S3 bucket or an Amazon FSx (OpenZFS or ONTAP) volume. It can be restricted to requests from one VPC</rdfs:comment>
     <rdfs:label>S3 Access Point</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#StorageResource"/>
   </rdf:Description>
@@ -1247,10 +1247,10 @@
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#accessPointFor">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:comment>Relates an S3 access point to the bucket it provides access to</rdfs:comment>
+    <rdfs:comment>Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx volume (which has no class in this ontology yet)</rdfs:comment>
     <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#S3AccessPoint"/>
     <rdfs:label>access point for</rdfs:label>
-    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#S3Bucket"/>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#activityOf">
@@ -2337,6 +2337,13 @@
     <rdfs:label>has virtual interface</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DirectConnectVirtualInterface"/>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#contains"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasZoneOfTrust">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an IAM Access Analyzer analyzer to its zone of trust: the AWS account or organization whose resources it reports on. The analyzer reports access; it does not enforce anything</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMAccessAnalyzer"/>
+    <rdfs:label>has zone of trust</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#healthCheckPath">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>

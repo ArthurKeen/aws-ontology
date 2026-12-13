@@ -23,12 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Object properties: `usesCertificate` (`AWSResource` → `ACMCertificate`, sub-property of
     `uses`), `issuedByCertificateAuthority` and `trustsCertificateAuthority` (to
     `PrivateCertificateAuthority`, sub-properties of `dependsOn`), `accessPointFor`
-    (`S3AccessPoint` → `S3Bucket`), `storesVectorsIn` (`BedrockKnowledgeBase` → `AWSResource`),
+    (`S3AccessPoint` → `AWSResource`), `storesVectorsIn` (`BedrockKnowledgeBase` → `AWSResource`),
     `hasAcceleratorEndpoint` (`GlobalAccelerator` → `AWSResource`) and
-    `peersWithTransitGateway` (`CloudWANCoreNetwork` → `TransitGateway`).
+    `peersWithTransitGateway` (`CloudWANCoreNetwork` → `TransitGateway`), and `hasZoneOfTrust`
+    (`IAMAccessAnalyzer` → `AWSResource`): the account or organization an analyzer reports on.
+    `accessPointFor` ranges over `AWSResource` because an access point can be attached to an
+    FSx volume instead of a bucket.
   - Datatype properties: `certificateType`, `analyzerType`, `fileSystemType`, `kafkaVersion`,
     `collectionType`, `resolverEndpointDirection`.
-  - SHACL: `S3AccessPointShape` (exactly one bucket per access point) and the API values of
+  - SHACL: `S3AccessPointShape` (exactly one data source per access point) and the API values of
     `certificateType`, `fileSystemType` and `collectionType`.
   - One example per class, connected to existing examples: the CDN distribution presents an ACM
     certificate, the product-docs knowledge base stores its vectors in an OpenSearch Serverless

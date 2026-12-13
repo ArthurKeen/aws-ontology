@@ -2817,6 +2817,12 @@
     rdfs:comment "An AWS Network Firewall firewall: a managed, stateful network firewall and intrusion prevention service deployed into firewall subnets of a VPC" ;
     rdfs:subClassOf :SecurityResource .
 
+:hasZoneOfTrust a owl:ObjectProperty ;
+    rdfs:label "has zone of trust" ;
+    rdfs:comment "Relates an IAM Access Analyzer analyzer to its zone of trust: the AWS account or organization whose resources it reports on. The analyzer reports access; it does not enforce anything" ;
+    rdfs:domain :IAMAccessAnalyzer ;
+    rdfs:range :AWSResource .
+
 :analyzerType a owl:DatatypeProperty ;
     rdfs:label "analyzer type" ;
     rdfs:comment "The zone of trust and finding type of an IAM Access Analyzer analyzer (e.g. ACCOUNT, ORGANIZATION, ACCOUNT_UNUSED_ACCESS)" ;
@@ -2837,15 +2843,15 @@
 
 :S3AccessPoint a owl:Class ;
     rdfs:label "S3 Access Point" ;
-    rdfs:comment "A named network endpoint with its own access policy, attached to exactly one S3 bucket; it can be restricted to requests from one VPC" ;
+    rdfs:comment "A named network endpoint with its own access policy, attached to exactly one data source: an S3 bucket or an Amazon FSx (OpenZFS or ONTAP) volume. It can be restricted to requests from one VPC" ;
     rdfs:subClassOf :StorageResource .
 
 :accessPointFor a owl:ObjectProperty ;
     rdfs:label "access point for" ;
-    rdfs:comment "Relates an S3 access point to the bucket it provides access to" ;
+    rdfs:comment "Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx volume (which has no class in this ontology yet)" ;
     rdfs:subPropertyOf :dependsOn ;
     rdfs:domain :S3AccessPoint ;
-    rdfs:range :S3Bucket .
+    rdfs:range :AWSResource .
 
 :fileSystemType a owl:DatatypeProperty ;
     rdfs:label "file system type" ;

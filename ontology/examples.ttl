@@ -1446,7 +1446,7 @@
     rdfs:label "Organization Access Analyzer" ;
     :arn "arn:aws:access-analyzer:us-east-1:123456789012:analyzer/organization-analyzer" ;
     :analyzerType "ORGANIZATION"^^xsd:string ;
-    :appliesTo :MainOrganization ;
+    :hasZoneOfTrust :MainOrganization ;
     :environment "production" .
 
 :ProductionNetworkFirewall rdf:type :NetworkFirewall ;
