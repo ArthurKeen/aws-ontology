@@ -1,8 +1,9 @@
 name: Ontology coverage monitor
 
 # Checks the AWS "What's New" feed for services/features not yet in the
-# ontology and opens a PR proposing draft additions for human review. Never
-# touches ontology/aws.ttl directly — see tools/propose_ontology_updates.py.
+# ontology and opens a PR proposing draft additions for human review, closing
+# the previous proposal PR it supersedes. Never touches ontology/aws.ttl
+# directly — see tools/propose_ontology_updates.py.
 #
 # Requires an OPENAI_API_KEY or ANTHROPIC_API_KEY repo secret (Claude is used if
 # both are set). Without one, this workflow fails loudly on every scheduled run
@@ -65,9 +66,25 @@ jobs:
             --title "Ontology coverage proposal: ${PROPOSAL_ID}" \
             --body "Automated findings from the AWS \"What's New\" feed. Draft proposals only — review, verify ARN formats, and integrate into \`ontology/aws.ttl\` manually (with tests + SHACL validation) before merging." \
             --label "ontology-proposal")" || { git push origin --delete "$BRANCH"; exit 1; }
-          # Assign after the PR exists, so a bad login can't lose it; fail the run (GitHub emails
-          # about failed runs) so an unassigned PR doesn't go unnoticed.
+          # Assign after the PR exists, so a bad login can't lose it. A failure here or below fails
+          # the run at the end (GitHub emails about failed runs), after the other steps have run.
+          FAILED=0
           gh pr edit "$PR_URL" --add-assignee "$ASSIGNEE" || {
             echo "::error::Opened ${PR_URL} but could not assign ${ASSIGNEE}"
-            exit 1
+            FAILED=1
           }
+          # Close the earlier proposals this one supersedes, and delete their branches, so only the
+          # latest is open. Only the monitor's own PRs: labelled ontology-proposal, from an
+          # ontology-proposal/ branch.
+          NEW="${PR_URL##*/}"
+          OLD_PRS="$(gh pr list --state open --label ontology-proposal --limit 100 \
+            --json number,headRefName \
+            --jq ".[] | select(.number != ${NEW} and (.headRefName | startswith(\"ontology-proposal/\"))) | .number")"
+          for OLD in $OLD_PRS; do
+            gh pr close "$OLD" --delete-branch \
+              --comment "Superseded by #${NEW}, the newer weekly proposal (closed automatically)." || {
+              echo "::error::Could not close superseded proposal #${OLD}"
+              FAILED=1
+            }
+          done
+          exit "$FAILED"
