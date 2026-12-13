@@ -1,11 +1,15 @@
-# arango-solutions
+# /arango-solutions/
 
-Persistent identifiers for ontologies published by Arango
+Permanent identifiers for ontologies published by Arango
 (<https://github.com/arango-solutions-org>).
 
-| Path | Target |
+| Identifier | Redirects to |
 |---|---|
-| `/arango-solutions/aws-ontology` | AWS Ontology — <https://github.com/arango-solutions-org/aws-ontology> |
+| `https://w3id.org/arango-solutions/aws-ontology` | The AWS Ontology, <https://github.com/arango-solutions-org/aws-ontology>: RDF/XML, Turtle, or the repository page for browsers |
+| `https://w3id.org/arango-solutions/aws-ontology/<version>` | The same files at release tag `v<version>`, or the release page for browsers |
+| `https://w3id.org/arango-solutions/aws-ontology/examples` | The example instances (Turtle) |
 
-Contacts: the maintainers of <https://github.com/arango-solutions-org/aws-ontology>
-(open an issue there).
+## Contacts
+
+- Arthur Keen
+  - GitHub: [@ArthurKeen](https://github.com/ArthurKeen)
