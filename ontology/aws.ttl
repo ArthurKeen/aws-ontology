@@ -2848,10 +2848,16 @@
 
 :accessPointFor a owl:ObjectProperty ;
     rdfs:label "access point for" ;
-    rdfs:comment "Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx volume (which has no class in this ontology yet)" ;
+    rdfs:comment "Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx for OpenZFS or ONTAP volume. Access points attach to a volume, not to the FSxFileSystem; volumes have no class in this ontology yet" ;
     rdfs:subPropertyOf :dependsOn ;
     rdfs:domain :S3AccessPoint ;
     rdfs:range :AWSResource .
+
+:restrictedToVPC a owl:ObjectProperty ;
+    rdfs:label "restricted to VPC" ;
+    rdfs:comment "Relates an S3 access point whose network origin is a VPC to that VPC: the access point accepts requests only from it. The access point is a regional S3 endpoint, not a resource deployed in the VPC, so belongsToVPC does not apply" ;
+    rdfs:domain :S3AccessPoint ;
+    rdfs:range :VPC .
 
 :fileSystemType a owl:DatatypeProperty ;
     rdfs:label "file system type" ;

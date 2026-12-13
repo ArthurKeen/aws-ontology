@@ -28,11 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `peersWithTransitGateway` (`CloudWANCoreNetwork` → `TransitGateway`), and `hasZoneOfTrust`
     (`IAMAccessAnalyzer` → `AWSResource`): the account or organization an analyzer reports on.
     `accessPointFor` ranges over `AWSResource` because an access point can be attached to an
-    FSx volume instead of a bucket.
+    FSx volume instead of a bucket. `restrictedToVPC` (`S3AccessPoint` → `VPC`) records an access
+    point's VPC network origin; the access point is not deployed in the VPC, so `belongsToVPC`
+    does not apply.
   - Datatype properties: `certificateType`, `analyzerType`, `fileSystemType`, `kafkaVersion`,
     `collectionType`, `resolverEndpointDirection`.
-  - SHACL: `S3AccessPointShape` (exactly one data source per access point) and the API values of
-    `certificateType`, `fileSystemType` and `collectionType`.
+  - SHACL: `S3AccessPointShape` (exactly one data source and at most one VPC network origin per
+    access point), the API values of `certificateType`, `fileSystemType` and `collectionType`,
+    `PrivateCAIssuedCertificateShape` (only PRIVATE certificates are issued by a Private CA), and
+    single-valued checks on an analyzer's zone of trust and type and on a Resolver endpoint's
+    direction. `analyzerType` and `resolverEndpointDirection` get no value list, because AWS has
+    added values to both since they were introduced.
   - One example per class, connected to existing examples: the CDN distribution presents an ACM
     certificate, the product-docs knowledge base stores its vectors in an OpenSearch Serverless
     collection, the access analyzer covers the organization, the Cloud WAN core network peers

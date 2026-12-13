@@ -1474,7 +1474,7 @@
     rdfs:label "Artifacts VPC Access Point" ;
     :arn "arn:aws:s3:us-east-1:123456789012:accesspoint/artifacts-vpc-only" ;
     :accessPointFor :CompanyArtifacts ;
-    :belongsToVPC :ProductionVPC ;
+    :restrictedToVPC :ProductionVPC ;
     :environment "production" .
 
 # Examples for Amazon Neptune, ElastiCache Serverless and Aurora DSQL

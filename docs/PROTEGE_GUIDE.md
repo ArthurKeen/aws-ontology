@@ -2,7 +2,7 @@
 
 ## 🎯 Overview
 
-This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,460 triples** across **181 classes** and **304 properties**.
+This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,465 triples** across **181 classes** and **305 properties**.
 
 ## 🚀 Getting Started
 
@@ -136,9 +136,9 @@ SELECT ?property WHERE {
 ## 📈 Ontology Metrics Validation
 
 Your ontology should show:
-- **Total Triples**: 2,460
+- **Total Triples**: 2,465
 - **Classes**: 181
-- **Object Properties**: 173
+- **Object Properties**: 174
 - **Data Properties**: 131
 
 ## 🔍 Troubleshooting

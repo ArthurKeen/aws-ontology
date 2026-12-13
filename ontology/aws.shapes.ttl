@@ -247,7 +247,7 @@
 # it is created and not changeable:
 # https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html
 # https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/s3accesspoints-for-FSx.html
-# No sh:class: FSx volumes have no class here yet, so the range is AWSResource.
+# No sh:class: FSx volumes (not FSxFileSystem) have no class here yet, so the range is AWSResource.
 :S3AccessPointShape a sh:NodeShape ;
     sh:targetClass :S3AccessPoint ;
     sh:property [
@@ -256,6 +256,13 @@
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
         sh:message "An S3 access point provides access to exactly one data source (a bucket or an FSx volume)." ;
+    ] ;
+    sh:property [
+        sh:path :restrictedToVPC ;
+        sh:class :VPC ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "An S3 access point's network origin is at most one VPC." ;
     ] .
 
 # Enumerated values from the service APIs (CertificateDetail.Type, FileSystem.FileSystemType,
@@ -291,4 +298,43 @@
         sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
         sh:severity sh:Violation ;
         sh:message "An OpenSearch Serverless collection's type must be SEARCH, TIMESERIES or VECTORSEARCH." ;
+    ] .
+
+# Only certificates of type PRIVATE are issued by AWS Private CA.
+:PrivateCAIssuedCertificateShape a sh:NodeShape ;
+    sh:targetSubjectsOf :issuedByCertificateAuthority ;
+    sh:property [
+        sh:path :certificateType ;
+        sh:pattern "^PRIVATE$" ;
+        sh:severity sh:Violation ;
+        sh:message "A certificate issued by a Private CA must have certificate type PRIVATE." ;
+    ] .
+
+# An analyzer has one zone of trust (its account or its organization) and one type. analyzerType
+# and resolverEndpointDirection get no value pattern: AWS has added values to both enums since
+# they were introduced, so a fixed list here would start rejecting valid data.
+:IAMAccessAnalyzerShape a sh:NodeShape ;
+    sh:targetClass :IAMAccessAnalyzer ;
+    sh:property [
+        sh:path :hasZoneOfTrust ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "An access analyzer has at most one zone of trust (an account or an organization)." ;
+    ] ;
+    sh:property [
+        sh:path :analyzerType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "An access analyzer has at most one type." ;
+    ] .
+
+:Route53ResolverEndpointShape a sh:NodeShape ;
+    sh:targetClass :Route53ResolverEndpoint ;
+    sh:property [
+        sh:path :resolverEndpointDirection ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A Resolver endpoint has one direction." ;
     ] .
