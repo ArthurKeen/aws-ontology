@@ -76,12 +76,8 @@ class TestSHACLValidation(unittest.TestCase):
 
 
 @unittest.skipUnless(PYSHACL_AVAILABLE, "pyshacl not available")
-class TestSecurityShapesRejectBadData(unittest.TestCase):
-    """REQ-044: the security-analysis shapes must reject data that breaks AWS's limits.
-
-    test_no_violations only shows that valid examples pass; these cases show each limit
-    actually fires, and that valid edge cases (system tags, typed literals) still pass.
-    """
+class ShapeCases(unittest.TestCase):
+    """Validates small data snippets against the shapes, without RDFS inference."""
 
     PREFIXES = (
         "@prefix : <https://w3id.org/arango-solutions/aws-ontology#> .\n"
@@ -126,6 +122,14 @@ class TestSecurityShapesRejectBadData(unittest.TestCase):
                 )
             )
         return found
+
+
+class TestSecurityShapesRejectBadData(ShapeCases):
+    """REQ-044: the security-analysis shapes must reject data that breaks AWS's limits.
+
+    test_no_violations only shows that valid examples pass; these cases show each limit
+    actually fires, and that valid edge cases (system tags, typed literals) still pass.
+    """
 
     def test_lambda_has_at_most_one_execution_role(self):
         found = self.results(
@@ -202,6 +206,85 @@ class TestSecurityShapesRejectBadData(unittest.TestCase):
         found = self.results(':Bucket a :S3Bucket ; :isPubliclyAccessible "yes" .')
         self.assertIn(
             ("Bucket", "isPubliclyAccessible", "Violation", "PubliclyAccessibleShape"), found
+        )
+
+
+class TestMonitorRoundShapesRejectBadData(ShapeCases):
+    """The shapes added with the coverage monitor's 18 classes fire on bad data.
+
+    The snippets carry no ARNs, so valid cases are checked for Violations only (AWSResourceShape
+    reports a missing ARN as a Warning).
+    """
+
+    def test_access_point_has_exactly_one_data_source(self):
+        found = self.results(
+            ":None a :S3AccessPoint . "
+            ":Two a :S3AccessPoint ; :accessPointFor :B1, :B2 . "
+            ":B1 a :S3Bucket . :B2 a :S3Bucket . "
+            ":Fsx a :S3AccessPoint ; :accessPointFor :Volume ."
+        )
+        self.assertIn(("None", "accessPointFor", "Violation", "S3AccessPointShape"), found)
+        self.assertIn(("Two", "accessPointFor", "Violation", "S3AccessPointShape"), found)
+        # An FSx volume is a valid data source; volumes have no class yet.
+        self.assertFalse([r for r in found if r[2] == "Violation" and r[0] == "Fsx"])
+
+    def test_access_point_has_at_most_one_vpc_origin(self):
+        found = self.results(
+            ":Ap a :S3AccessPoint ; :accessPointFor :B ; :restrictedToVPC :V1, :V2 . "
+            ":B a :S3Bucket . :V1 a :VPC . :V2 a :VPC ."
+        )
+        self.assertIn(("Ap", "restrictedToVPC", "Violation", "S3AccessPointShape"), found)
+
+    def test_enumerated_types_use_api_values(self):
+        found = self.results(
+            ':Cert a :ACMCertificate ; :certificateType "PUBLIC" . '
+            ':Fs a :FSxFileSystem ; :fileSystemType "windows" . '
+            ':Coll a :OpenSearchServerlessCollection ; :collectionType "VECTOR" . '
+            ':GoodCert a :ACMCertificate ; :certificateType "IMPORTED"^^xsd:string . '
+            ':GoodFs a :FSxFileSystem ; :fileSystemType "OPENZFS" .'
+        )
+        self.assertIn(("Cert", "certificateType", "Violation", "ACMCertificateShape"), found)
+        self.assertIn(("Fs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
+        self.assertIn(
+            ("Coll", "collectionType", "Violation", "OpenSearchServerlessCollectionShape"), found
+        )
+        self.assertFalse(
+            [r for r in found if r[2] == "Violation" and r[0] in ("GoodCert", "GoodFs")]
+        )
+
+    def test_only_private_certificates_come_from_a_private_ca(self):
+        found = self.results(
+            ':Public a :ACMCertificate ; :certificateType "AMAZON_ISSUED" ; '
+            ":issuedByCertificateAuthority :Ca . "
+            ":Untyped a :ACMCertificate ; :issuedByCertificateAuthority :Ca . "
+            ':Private a :ACMCertificate ; :certificateType "PRIVATE" ; '
+            ":issuedByCertificateAuthority :Ca . "
+            ":Ca a :PrivateCertificateAuthority ."
+        )
+        shape = "PrivateCAIssuedCertificateShape"
+        self.assertIn(("Public", "certificateType", "Violation", shape), found)
+        self.assertIn(("Untyped", "certificateType", "Violation", shape), found)
+        self.assertFalse([r for r in found if r[2] == "Violation" and r[0] == "Private"])
+
+    def test_analyzer_zone_of_trust_is_one_account_or_organization(self):
+        found = self.results(
+            ":Two a :IAMAccessAnalyzer ; :hasZoneOfTrust :Org, :Acct . "
+            ":Wrong a :IAMAccessAnalyzer ; :hasZoneOfTrust :Ca . "
+            ":Good a :IAMAccessAnalyzer ; :hasZoneOfTrust :Acct . "
+            ":Org a :Organization . :Acct a :AWSAccount . :Ca a :PrivateCertificateAuthority ."
+        )
+        self.assertIn(("Two", "hasZoneOfTrust", "Violation", "IAMAccessAnalyzerShape"), found)
+        self.assertIn(("Wrong", "hasZoneOfTrust", "Violation", "IAMAccessAnalyzerShape"), found)
+        self.assertFalse([r for r in found if r[2] == "Violation" and r[0] == "Good"])
+
+    def test_single_valued_analyzer_type_and_resolver_direction(self):
+        found = self.results(
+            ':Aa a :IAMAccessAnalyzer ; :analyzerType "ACCOUNT", "ORGANIZATION" . '
+            ':Ep a :Route53ResolverEndpoint ; :resolverEndpointDirection "INBOUND", "OUTBOUND" .'
+        )
+        self.assertIn(("Aa", "analyzerType", "Violation", "IAMAccessAnalyzerShape"), found)
+        self.assertIn(
+            ("Ep", "resolverEndpointDirection", "Violation", "Route53ResolverEndpointShape"), found
         )
 
 

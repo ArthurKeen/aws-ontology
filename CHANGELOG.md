@@ -36,8 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - SHACL: `S3AccessPointShape` (exactly one data source and at most one VPC network origin per
     access point), the API values of `certificateType`, `fileSystemType` and `collectionType`,
     `PrivateCAIssuedCertificateShape` (only PRIVATE certificates are issued by a Private CA), and
-    single-valued checks on an analyzer's zone of trust and type and on a Resolver endpoint's
-    direction. `analyzerType` and `resolverEndpointDirection` get no value list, because AWS has
+    at most one zone of trust (an AWS account or organization) and type per analyzer and one
+    direction per Resolver endpoint. `tests/test_shacl_validation.py` feeds each new shape bad data. `analyzerType` and `resolverEndpointDirection` get no value list, because AWS has
     added values to both since they were introduced.
   - One example per class, connected to existing examples: the CDN distribution presents an ACM
     certificate, the product-docs knowledge base stores its vectors in an OpenSearch Serverless

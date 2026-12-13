@@ -305,12 +305,14 @@
     sh:targetSubjectsOf :issuedByCertificateAuthority ;
     sh:property [
         sh:path :certificateType ;
+        sh:minCount 1 ;
         sh:pattern "^PRIVATE$" ;
         sh:severity sh:Violation ;
         sh:message "A certificate issued by a Private CA must have certificate type PRIVATE." ;
     ] .
 
-# An analyzer has one zone of trust (its account or its organization) and one type. analyzerType
+# An analyzer has at most one zone of trust, which is an account or an organization, and at most
+# one type; a Resolver endpoint has at most one direction. analyzerType
 # and resolverEndpointDirection get no value pattern: AWS has added values to both enums since
 # they were introduced, so a fixed list here would start rejecting valid data.
 :IAMAccessAnalyzerShape a sh:NodeShape ;
@@ -318,8 +320,9 @@
     sh:property [
         sh:path :hasZoneOfTrust ;
         sh:maxCount 1 ;
+        sh:or ( [ sh:class :AWSAccount ] [ sh:class :Organization ] ) ;
         sh:severity sh:Violation ;
-        sh:message "An access analyzer has at most one zone of trust (an account or an organization)." ;
+        sh:message "An access analyzer has at most one zone of trust, an AWS account or an organization." ;
     ] ;
     sh:property [
         sh:path :analyzerType ;
@@ -336,5 +339,5 @@
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "A Resolver endpoint has one direction." ;
+        sh:message "A Resolver endpoint has at most one direction." ;
     ] .
