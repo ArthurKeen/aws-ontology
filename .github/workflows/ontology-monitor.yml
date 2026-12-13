@@ -22,7 +22,8 @@ permissions:
   contents: write
   pull-requests: write
 
-# Runs one at a time: each run closes the proposal PRs that came before it.
+# Runs one at a time: each run closes the proposal PRs that came before it. (GitHub keeps only
+# the newest waiting run in the group, so a queued run can be replaced by a later trigger.)
 concurrency:
   group: ontology-monitor
   cancel-in-progress: false
@@ -59,6 +60,7 @@ jobs:
           # and PR all match and no two runs (same day, or a re-run) collide.
           PROPOSAL_ID: ${{ steps.monitor.outputs.proposal_id }}
           ASSIGNEE: ${{ vars.MONITOR_ASSIGNEE || 'plosiewicz' }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           BRANCH="ontology-proposal/${PROPOSAL_ID}"
           BOT_EMAIL="ontology-monitor[bot]@users.noreply.github.com"
@@ -67,67 +69,69 @@ jobs:
           git checkout -b "$BRANCH"
           FAILED=0
 
-          # Carry forward the earlier open proposal PRs: copy their proposal files onto this branch,
-          # so closing them below loses no unreviewed finding. Only the monitor's own PRs (labelled
-          # ontology-proposal, from an ontology-proposal/ branch) that nobody has committed to,
-          # reviewed or commented on; any other is someone's work in progress and stays open.
+          # Carry forward earlier open proposal PRs: copy their proposal files onto this branch, then
+          # close them, so only one proposal is open and no unreviewed finding is lost. Only the
+          # monitor's own, untouched PRs: same-repo ontology-proposal/ branches labelled
+          # ontology-proposal that only add new docs/proposals/ files, with no commits, reviews or
+          # comments by people. Anything else is someone's work in progress and stays open.
+          git fetch -q origin "+refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+          PR_JSON="${RUNNER_TEMP:-/tmp}/proposal-pr.json"
+          # Prints "ok <head sha>" for a PR that may be carried and closed, or a reason it may not.
+          check_pr() {
+            gh pr view "$1" --json commits,reviews,comments,files,changedFiles,headRefOid \
+              > "$PR_JSON" || { echo "unreadable"; return; }
+            jq -r --arg bot "$BOT_EMAIL" '
+              def person: (. // "") | test("\\[bot\\]$|^app/|^github-actions$") | not;
+              if ([.commits[].authors[].email | select(. != $bot)] | length) > 0
+                or ([.reviews[], .comments[] | select(.author.login | person)] | length) > 0
+              then "people"
+              elif (.files | length) != .changedFiles then "too-many-files"
+              elif ([.files[].path | select(startswith("docs/proposals/") | not)] | length) > 0
+              then "changes-other-files"
+              else "ok \(.headRefOid)" end' "$PR_JSON" || echo "unreadable"
+          }
           OPEN="$(gh pr list --state open --label ontology-proposal --limit 100 \
-            --json number,headRefName \
-            --jq '.[] | select(.headRefName | startswith("ontology-proposal/")) | "\(.number) \(.headRefName)"')" || {
+            --json number,headRefName,isCrossRepository \
+            --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("ontology-proposal/"))) | "\(.number) \(.headRefName)"')" || {
             echo "::error::Could not list open proposal PRs; none will be carried forward or closed"
             FAILED=1
             OPEN=""
           }
-          PR_JSON="${RUNNER_TEMP:-/tmp}/proposal-pr.json"
           CARRIED=""  # "number:head-sha" of each PR carried forward
-          # fd 3, so nothing inside the loop can consume the list from stdin.
-          while read -r NUM REF <&3; do
+          while read -r NUM REF <&3; do  # fd 3, so nothing in the loop can consume the list
             [ -n "$NUM" ] || continue
-            gh pr view "$NUM" --json commits,reviews,comments,files,changedFiles,headRefOid \
-              > "$PR_JSON" || {
-              echo "::error::Could not read #${NUM}; leaving it open"
-              FAILED=1
-              continue
-            }
-            PEOPLE="$(jq --arg bot "$BOT_EMAIL" '
-              [.commits[].authors[].email | select(. != $bot)]
-              + .reviews
-              + [.comments[] | select(.author.login | test("github-actions") | not)]
-              | length' "$PR_JSON")"
-            if [ "$PEOPLE" != 0 ]; then
-              echo "::notice::Leaving #${NUM} open: people have committed to, reviewed or commented on it"
+            CHECK="$(check_pr "$NUM")"
+            case "$CHECK" in
+              ok\ *) SHA="${CHECK#ok }" ;;
+              unreadable) echo "::error::Could not read #${NUM}; leaving it open"; FAILED=1; continue ;;
+              too-many-files) echo "::error::#${NUM} changes more files than gh can list; leaving it open"; FAILED=1; continue ;;
+              *) echo "::notice::Leaving #${NUM} open (${CHECK}): someone is working on it"; continue ;;
+            esac
+            FILES=()
+            while read -r F; do
+              # A file the default branch already has is a modification, not a new proposal.
+              if git cat-file -e "origin/${DEFAULT_BRANCH}:${F}" 2>/dev/null; then
+                FILES=(); CHECK="modifies ${F}"; break
+              fi
+              FILES+=("$F")
+            done < <(jq -r '.files[].path' "$PR_JSON")
+            if [ "${CHECK#ok}" = "$CHECK" ]; then
+              echo "::notice::Leaving #${NUM} open (${CHECK}): someone is working on it"
               continue
             fi
-            if [ "$(jq '.files | length' "$PR_JSON")" != "$(jq '.changedFiles' "$PR_JSON")" ]; then
-              echo "::error::#${NUM} changes more files than gh can list; leaving it open"
-              FAILED=1
-              continue
-            fi
-            SHA="$(jq -r '.headRefOid' "$PR_JSON")"
-            # Only proposal files main doesn't have, so nothing on main is overwritten.
-            FILES=""
-            for F in $(jq -r '.files[].path | select(startswith("docs/proposals/"))' "$PR_JSON"); do
-              git cat-file -e "HEAD:${F}" 2>/dev/null || FILES="${FILES} ${F}"
-            done
             if git fetch -q origin "$REF" && [ "$(git rev-parse FETCH_HEAD)" = "$SHA" ] \
-              && { [ -z "$FILES" ] || git checkout FETCH_HEAD -- $FILES; }; then
+              && { [ "${#FILES[@]}" -eq 0 ] || git checkout FETCH_HEAD -- "${FILES[@]}"; }; then
               CARRIED="${CARRIED} ${NUM}:${SHA}"
             else
               echo "::error::Could not carry forward #${NUM} at ${SHA}; leaving it open"
               FAILED=1
             fi
           done 3<<< "$OPEN"
-          CARRIED_NUMS="$(for E in $CARRIED; do printf ' #%s' "${E%%:*}"; done)"
 
           git add "$PROPOSAL_PATH"  # carried-forward files are already staged by the checkout
           git commit -m "docs: proposed ontology coverage additions (${PROPOSAL_ID})"
           git push origin "$BRANCH"
           BODY="Automated findings from the AWS \"What's New\" feed. Draft proposals only — review, verify ARN formats, and integrate into \`ontology/aws.ttl\` manually (with tests + SHACL validation) before merging."
-          if [ -n "$CARRIED" ]; then
-            BODY="${BODY}
-
-          Also includes the proposal files of earlier unreviewed proposals, closed in favor of this one:${CARRIED_NUMS}."
-          fi
           # If the PR can't be opened, delete the branch so failed runs and re-runs leave nothing behind.
           PR_URL="$(gh pr create \
             --title "Ontology coverage proposal: ${PROPOSAL_ID}" \
@@ -141,18 +145,39 @@ jobs:
             echo "::error::Opened ${PR_URL} but could not assign ${ASSIGNEE}"
             FAILED=1
           }
+
+          # Close the carried PRs, re-checking each first: one that changed, or that someone
+          # reviewed or commented on, since it was carried stays open.
+          CLOSED=""
+          KEPT=""
           for E in $CARRIED; do
             OLD="${E%%:*}"
-            # Skip a PR that changed after it was carried: closing would delete that new work.
-            NOW="$(gh pr view "$OLD" --json headRefOid --jq '.headRefOid')" || NOW=""
-            if [ "$NOW" != "${E#*:}" ]; then
-              echo "::warning::#${OLD} changed while this run carried it forward; leaving it open"
+            if [ "$(check_pr "$OLD")" != "ok ${E#*:}" ]; then
+              echo "::warning::#${OLD} changed or got a review while this run carried it; leaving it open"
+              KEPT="${KEPT} #${OLD}"
               continue
             fi
-            gh pr close "$OLD" --delete-branch \
-              --comment "Superseded by #${NEW}, which includes this proposal's files (closed automatically)." || {
+            if gh pr close "$OLD" --delete-branch \
+              --comment "Superseded by #${NEW}, which includes this proposal's files (closed automatically)."; then
+              CLOSED="${CLOSED} #${OLD}"
+            else
               echo "::error::Could not close #${OLD} or delete its branch (#${NEW} includes its files)"
+              KEPT="${KEPT} #${OLD}"
+              FAILED=1
+            fi
+          done
+          # Say in the new PR what it carries and what happened to each source.
+          if [ -n "$CLOSED$KEPT" ]; then
+            NOTE=""
+            [ -z "$CLOSED" ] || NOTE="${NOTE}
+
+          Also includes the proposal files of earlier unreviewed proposals, closed in favor of this one:${CLOSED}."
+            [ -z "$KEPT" ] || NOTE="${NOTE}
+
+          Also includes a copy of the proposal files of${KEPT}, which stayed open because they changed or were reviewed during this run; prefer their versions."
+            gh pr edit "$PR_URL" --body "${BODY}${NOTE}" || {
+              echo "::error::Could not update the description of ${PR_URL}"
               FAILED=1
             }
-          done
+          fi
           exit "$FAILED"
