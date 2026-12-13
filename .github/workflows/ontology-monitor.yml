@@ -1,9 +1,10 @@
 name: Ontology coverage monitor
 
 # Checks the AWS "What's New" feed for services/features not yet in the
-# ontology and opens a PR proposing draft additions for human review, closing
-# the previous proposal PR it supersedes. Never touches ontology/aws.ttl
-# directly — see tools/propose_ontology_updates.py.
+# ontology and opens a PR proposing draft additions for human review. The new PR
+# carries forward the proposal files of earlier open proposal PRs and closes
+# them, so only one is open and no unreviewed finding is lost. Never touches
+# ontology/aws.ttl directly — see tools/propose_ontology_updates.py.
 #
 # Requires an OPENAI_API_KEY or ANTHROPIC_API_KEY repo secret (Claude is used if
 # both are set). Without one, this workflow fails loudly on every scheduled run
@@ -20,6 +21,11 @@ on:
 permissions:
   contents: write
   pull-requests: write
+
+# Runs one at a time: each run closes the proposal PRs that came before it.
+concurrency:
+  group: ontology-monitor
+  cancel-in-progress: false
 
 jobs:
   check-for-updates:
@@ -55,35 +61,69 @@ jobs:
           ASSIGNEE: ${{ vars.MONITOR_ASSIGNEE || 'plosiewicz' }}
         run: |
           BRANCH="ontology-proposal/${PROPOSAL_ID}"
+          BOT_EMAIL="ontology-monitor[bot]@users.noreply.github.com"
           git config user.name "ontology-monitor[bot]"
-          git config user.email "ontology-monitor[bot]@users.noreply.github.com"
+          git config user.email "$BOT_EMAIL"
           git checkout -b "$BRANCH"
-          git add "$PROPOSAL_PATH"
+          FAILED=0
+
+          # Carry forward the earlier open proposal PRs: copy their proposal files onto this branch,
+          # so closing them below loses no unreviewed finding. Only the monitor's own PRs
+          # (labelled ontology-proposal, from an ontology-proposal/ branch); one with commits by
+          # anyone else is someone's work in progress and stays open.
+          OPEN="$(gh pr list --state open --label ontology-proposal --limit 100 \
+            --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("ontology-proposal/")) | "\(.number) \(.headRefName)"')" || {
+            echo "::error::Could not list open proposal PRs; none will be carried forward or closed"
+            FAILED=1
+            OPEN=""
+          }
+          CARRIED=""
+          while read -r NUM REF; do
+            [ -n "$NUM" ] || continue
+            OTHERS="$(gh pr view "$NUM" --json commits \
+              --jq "[.commits[].authors[].email | select(. != \"${BOT_EMAIL}\")] | length")" || OTHERS=error
+            if [ "$OTHERS" != 0 ]; then
+              echo "::notice::Leaving #${NUM} open: it has commits by people (or could not be read)"
+              continue
+            fi
+            # Only the proposal files the PR adds, so nothing already on main is overwritten.
+            FILES="$(gh pr view "$NUM" --json files \
+              --jq '[.files[].path | select(startswith("docs/proposals/"))] | join(" ")')" || FILES=""
+            if [ -n "$FILES" ] && git fetch -q origin "$REF" && git checkout FETCH_HEAD -- $FILES; then
+              CARRIED="${CARRIED} ${NUM}"
+            else
+              echo "::error::Could not carry forward #${NUM}; leaving it open"
+              FAILED=1
+            fi
+          done <<< "$OPEN"
+
+          git add "$PROPOSAL_PATH"  # carried-forward files are already staged by the checkout
           git commit -m "docs: proposed ontology coverage additions (${PROPOSAL_ID})"
           git push origin "$BRANCH"
+          BODY="Automated findings from the AWS \"What's New\" feed. Draft proposals only — review, verify ARN formats, and integrate into \`ontology/aws.ttl\` manually (with tests + SHACL validation) before merging."
+          if [ -n "$CARRIED" ]; then
+            BODY="${BODY}
+
+          Also includes the proposal files of earlier unreviewed proposals, closed in favor of this one:$(printf ' #%s' $CARRIED)."
+          fi
           # If the PR can't be opened, delete the branch so failed runs and re-runs leave nothing behind.
           PR_URL="$(gh pr create \
             --title "Ontology coverage proposal: ${PROPOSAL_ID}" \
-            --body "Automated findings from the AWS \"What's New\" feed. Draft proposals only — review, verify ARN formats, and integrate into \`ontology/aws.ttl\` manually (with tests + SHACL validation) before merging." \
+            --body "$BODY" \
             --label "ontology-proposal")" || { git push origin --delete "$BRANCH"; exit 1; }
+          NEW="${PR_URL##*/}"
+
           # Assign after the PR exists, so a bad login can't lose it. A failure here or below fails
           # the run at the end (GitHub emails about failed runs), after the other steps have run.
-          FAILED=0
           gh pr edit "$PR_URL" --add-assignee "$ASSIGNEE" || {
             echo "::error::Opened ${PR_URL} but could not assign ${ASSIGNEE}"
             FAILED=1
           }
-          # Close the earlier proposals this one supersedes, and delete their branches, so only the
-          # latest is open. Only the monitor's own PRs: labelled ontology-proposal, from an
-          # ontology-proposal/ branch.
-          NEW="${PR_URL##*/}"
-          OLD_PRS="$(gh pr list --state open --label ontology-proposal --limit 100 \
-            --json number,headRefName \
-            --jq ".[] | select(.number != ${NEW} and (.headRefName | startswith(\"ontology-proposal/\"))) | .number")"
-          for OLD in $OLD_PRS; do
+          for OLD in $CARRIED; do
             gh pr close "$OLD" --delete-branch \
-              --comment "Superseded by #${NEW}, the newer weekly proposal (closed automatically)." || {
-              echo "::error::Could not close superseded proposal #${OLD}"
+              --comment "Superseded by #${NEW}, which includes this proposal's files (closed automatically)." || {
+              echo "::error::Could not close #${OLD}, whose files #${NEW} includes"
               FAILED=1
             }
           done
