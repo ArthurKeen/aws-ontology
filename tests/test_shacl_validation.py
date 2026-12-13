@@ -221,10 +221,12 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
             ":None a :S3AccessPoint . "
             ":Two a :S3AccessPoint ; :accessPointFor :B1, :B2 . "
             ":B1 a :S3Bucket . :B2 a :S3Bucket . "
-            ":Fsx a :S3AccessPoint ; :accessPointFor :Volume ."
+            ":Fsx a :S3AccessPoint ; :accessPointFor :Volume . "
+            ":WrongFsx a :S3AccessPoint ; :accessPointFor :Fs . :Fs a :FSxFileSystem ."
         )
         self.assertIn(("None", "accessPointFor", "Violation", "S3AccessPointShape"), found)
         self.assertIn(("Two", "accessPointFor", "Violation", "S3AccessPointShape"), found)
+        self.assertIn(("WrongFsx", "accessPointFor", "Violation", "S3AccessPointShape"), found)
         # An FSx volume is a valid data source; volumes have no class yet.
         self.assertFalse([r for r in found if r[2] == "Violation" and r[0] == "Fsx"])
 

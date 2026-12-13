@@ -37,11 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     access point), the API values of `certificateType`, `fileSystemType` and `collectionType`,
     `PrivateCAIssuedCertificateShape` (only PRIVATE certificates are issued by a Private CA), and
     at most one zone of trust (an AWS account or organization) and type per analyzer and one
-    direction per Resolver endpoint. `tests/test_shacl_validation.py` feeds each new shape bad data. `analyzerType` and `resolverEndpointDirection` get no value list, because AWS has
-    added values to both since they were introduced.
-  - One example per class, connected to existing examples: the CDN distribution presents an ACM
-    certificate, the product-docs knowledge base stores its vectors in an OpenSearch Serverless
-    collection, the access analyzer covers the organization, the Cloud WAN core network peers
+    direction per Resolver endpoint. `analyzerType` and `resolverEndpointDirection` get no value
+    list, because AWS has added values to both since they were introduced.
+    `tests/test_shacl_validation.py` has a bad-data case for each new shape's main rule.
+  - One example per class (two for ACM), connected to existing examples: the CDN distribution
+    presents an ACM certificate, the product-docs knowledge base stores its vectors in an
+    OpenSearch Serverless collection, the access analyzer covers the organization, the Cloud WAN core network peers
     with the main Transit Gateway, and the accelerator routes to the load balancer's Elastic IP.
     Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS defines them.
 - **Identity attachments, tags and exposure** for security and access analysis:

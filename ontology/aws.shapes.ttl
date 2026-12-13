@@ -247,15 +247,17 @@
 # it is created and not changeable:
 # https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html
 # https://docs.aws.amazon.com/fsx/latest/OpenZFSGuide/s3accesspoints-for-FSx.html
-# No sh:class: FSx volumes (not FSxFileSystem) have no class here yet, so the range is AWSResource.
+# No sh:class: FSx volumes have no class here yet, so the range is AWSResource. The FSx file system
+# itself is excluded, because access points attach to a volume, not to the file system.
 :S3AccessPointShape a sh:NodeShape ;
     sh:targetClass :S3AccessPoint ;
     sh:property [
         sh:path :accessPointFor ;
+        sh:not [ sh:class :FSxFileSystem ] ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "An S3 access point provides access to exactly one data source (a bucket or an FSx volume)." ;
+        sh:message "An S3 access point provides access to exactly one data source: a bucket or an FSx volume (not the FSx file system)." ;
     ] ;
     sh:property [
         sh:path :restrictedToVPC ;
