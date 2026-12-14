@@ -20,8 +20,9 @@
 #       but PolicyStatement, AWSRegion, AvailabilityZone, IAMTrustPolicy,
 #       InlinePolicy, EKSPod, APIGatewayMethod/Resource, EventBridgeTarget,
 #       ContainerImage, Route53RecordSet, AthenaQueryExecution, EMRStep,
-#       OpenSearchIndex, ConfigurationRecorder, CodePipelineStage, and
-#       CognitoIdentityProvider genuinely have NO ARN in real AWS (they're
+#       OpenSearchIndex, ConfigurationRecorder, CodePipelineStage,
+#       CognitoIdentityProvider, and CognitoUserPoolClient (an app client is
+#       addressed by its client ID within the user pool) genuinely have NO ARN in real AWS (they're
 #       sub-objects addressed by name/ID within their parent, or account/region-
 #       level singleton settings, not independently ARNed resources) — inventing
 #       one would misrepresent AWS's actual structure. Verified per-type against

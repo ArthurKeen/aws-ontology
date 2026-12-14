@@ -70,8 +70,29 @@ class TestSHACLValidation(unittest.TestCase):
             f"SHACL validation reported at least one Violation-severity result:\n{results_text}",
         )
 
-    # The by-design gaps documented in the aws.shapes.ttl header: (node shape, path).
+    # The by-design gaps documented in the aws.shapes.ttl header: (node shape, path). A missing
+    # ARN is by design only for the classes the header lists as having no ARN in AWS.
     BY_DESIGN_WARNINGS = {("AWSResourceShape", "arn"), ("IAMPolicyShape", "hasStatement")}
+    NO_ARN_CLASSES = {
+        "PolicyStatement",
+        "AWSRegion",
+        "AvailabilityZone",
+        "IAMTrustPolicy",
+        "InlinePolicy",
+        "EKSPod",
+        "APIGatewayMethod",
+        "APIGatewayResource",
+        "EventBridgeTarget",
+        "ContainerImage",
+        "Route53RecordSet",
+        "AthenaQueryExecution",
+        "EMRStep",
+        "OpenSearchIndex",
+        "ConfigurationRecorder",
+        "CodePipelineStage",
+        "CognitoIdentityProvider",
+        "CognitoUserPoolClient",
+    }
 
     def test_only_by_design_warnings(self):
         """The examples raise no Warning beyond the documented by-design gaps.
@@ -87,8 +108,14 @@ class TestSHACLValidation(unittest.TestCase):
                 shape = self.shapes_graph.value(predicate=SH.property, object=shape) or shape
             path = results_graph.value(result, SH.resultPath)
             key = (str(shape).split("#")[-1], str(path).split("#")[-1])
-            if key not in self.BY_DESIGN_WARNINGS:
-                unexpected.append((str(results_graph.value(result, SH.focusNode)), *key))
+            focus = results_graph.value(result, SH.focusNode)
+            if key == ("AWSResourceShape", "arn"):
+                types = {str(t).split("#")[-1] for t in self.data_graph.objects(focus, RDF.type)}
+                if types & self.NO_ARN_CLASSES:
+                    continue
+            elif key in self.BY_DESIGN_WARNINGS:
+                continue
+            unexpected.append((str(focus), *key))
         self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
 
     def test_shapes_file_is_valid_turtle(self):
