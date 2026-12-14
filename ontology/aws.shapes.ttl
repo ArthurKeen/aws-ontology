@@ -285,7 +285,7 @@
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "An ACM certificate has at most one type." ;
+        sh:message "An ACM certificate has at most one type, given as a plain string." ;
     ] ;
     sh:property [
         sh:path :certificateType ;
@@ -301,7 +301,7 @@
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "An FSx file system has at most one type." ;
+        sh:message "An FSx file system has at most one type, given as a plain string." ;
     ] ;
     sh:property [
         sh:path :fileSystemType ;
@@ -317,7 +317,7 @@
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
-        sh:message "An OpenSearch Serverless collection has at most one type." ;
+        sh:message "An OpenSearch Serverless collection has at most one type, given as a plain string." ;
     ] ;
     sh:property [
         sh:path :collectionType ;
@@ -326,7 +326,8 @@
         sh:message "An OpenSearch Serverless collection's type is not one of the known values (SEARCH, TIMESERIES, VECTORSEARCH): a typo, or a value AWS added since." ;
     ] .
 
-# Only certificates of type PRIVATE are issued by AWS Private CA.
+# Only certificates of type PRIVATE are issued by AWS Private CA. This is a fixed rule, not an
+# enumeration that AWS extends, so it stays a Violation (REQ-048).
 :PrivateCAIssuedCertificateShape a sh:NodeShape ;
     sh:targetSubjectsOf :issuedByCertificateAuthority ;
     sh:property [

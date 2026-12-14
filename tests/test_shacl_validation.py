@@ -7,6 +7,7 @@ Complements the OWL open-world reasoning tests: OWL restrictions can never name
 a specific individual as wrong, only "not enough information" — SHACL can.
 """
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -129,12 +130,11 @@ class TestSHACLValidation(unittest.TestCase):
 
     def test_no_arn_classes_match_the_shapes_header(self):
         """NO_ARN_CLASSES names only classes the aws.shapes.ttl header documents as having no ARN."""
-        header = (
-            (get_project_root() / "ontology" / "aws.shapes.ttl")
-            .read_text()
-            .split(":AWSResourceShape")[0]
-        )
-        undocumented = sorted(c for c in self.NO_ARN_CLASSES if c not in header)
+        text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
+        # Only the no-ARN list, not the note naming classes that DO have ARNs.
+        no_arn_list = text[text.index("but PolicyStatement") : text.index("genuinely have NO ARN")]
+        documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", no_arn_list))
+        undocumented = sorted(self.NO_ARN_CLASSES - documented)
         self.assertEqual(undocumented, [], "Classes missing from the aws.shapes.ttl header")
 
     def test_shapes_file_is_valid_turtle(self):
