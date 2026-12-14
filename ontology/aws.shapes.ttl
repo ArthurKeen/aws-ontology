@@ -18,15 +18,17 @@
 #   ...-policy-statement-coverage were closed once this was confirmed):
 #     * :arn — most AWSResource subclasses have a real AWS ARN and were backfilled,
 #       but PolicyStatement, AWSRegion, AvailabilityZone, IAMTrustPolicy,
-#       InlinePolicy, EKSPod, APIGatewayMethod, APIGatewayResource,
-#       EventBridgeTarget, ContainerImage, Route53RecordSet, AthenaQueryExecution,
-#       EMRStep, OpenSearchIndex, ConfigurationRecorder, CodePipelineStage,
-#       CognitoIdentityProvider, and CognitoUserPoolClient (an app client is
+#       InlinePolicy, EKSPod, EventBridgeTarget, ContainerImage, Route53RecordSet,
+#       AthenaQueryExecution, EMRStep, OpenSearchIndex, CognitoIdentityProvider,
+#       and CognitoUserPoolClient (an app client is
 #       addressed by its client ID within the user pool) genuinely have NO ARN in
 #       real AWS (they're sub-objects addressed by name/ID within their parent, or account/region-
 #       level singleton settings, not independently ARNed resources) — inventing
 #       one would misrepresent AWS's actual structure. Verified per-type against
-#       real AWS IAM resource-type documentation, not assumed. (Note:
+#       real AWS IAM resource-type documentation, not assumed. (Correction,
+#       2026-12-13: APIGatewayMethod, APIGatewayResource, CodePipelineStage and
+#       ConfigurationRecorder were listed here, but the Service Authorization
+#       Reference defines ARNs for all four; their examples now carry them.) (Note:
 #       IAMSAMLProvider/IAMOIDCProvider — the OTHER kind of Cognito-adjacent
 #       federation provider, attached directly to an identity pool — DO have
 #       real ARNs as IAM resources; only the user-pool-scoped kind lacks one.)

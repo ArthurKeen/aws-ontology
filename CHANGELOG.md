@@ -124,6 +124,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PR, so two runs on the same day, or a re-run, don't collide.
 
 ### Fixed
+- **ARNs for API Gateway resources and methods, CodePipeline stages and Config recorders.** The
+  SHACL shapes header listed these four classes as having no ARN in AWS, but the
+  [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html)
+  defines one for each:
+  - API Gateway: `arn:aws:apigateway:<region>::/restapis/<id>/resources/<id>[/methods/<verb>]`,
+    with no account segment.
+  - CodePipeline: `arn:aws:codepipeline:<region>:<account>:<pipeline>/<stage>`.
+  - AWS Config: `arn:aws:config:<region>:<account>:configuration-recorder/<name>/<id>`.
+
+  The eight affected examples now carry ARNs, so SHACL warnings drop from 49 to 41. The four classes
+  are off the no-ARN list in the header and in `test_only_by_design_warnings`. New tests pin the
+  ARN formats and check that each method's, resource's and stage's ARN extends its parent's.
 - **REQ-016: every property now has a domain and a range** (generic and inverse properties
   excepted). Added domains to `belongsToRegion`, `belongsToVPC`, `publishesToTopic`,
   `sendsToQueue`, `triggersStepFunction`, `usesContainerImage` (`AWSResource`) and `runsPod`

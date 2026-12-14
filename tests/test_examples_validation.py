@@ -244,9 +244,9 @@ class TestExamplesValidation(BaseOntologyTest):
         "IPAM": r"arn:aws:ec2::\d{12}:ipam/[^/]+",
     }
 
-    def test_monitor_round_classes_have_examples_with_documented_arns(self):
-        """REQ-046: each class has an example whose ARN has the structure AWS documents."""
-        for name, pattern in self.MONITOR_ROUND_ARNS.items():
+    def assert_examples_have_documented_arns(self, patterns: dict[str, str]):
+        """Each class has an example, and every example has one ARN matching its pattern."""
+        for name, pattern in patterns.items():
             with self.subTest(cls=name):
                 cls = self.aws[name]
                 self.assertIn((cls, RDF.type, OWL.Class), self.ontology)
@@ -256,6 +256,45 @@ class TestExamplesValidation(BaseOntologyTest):
                     arns = [str(a) for a in self.examples.objects(inst, self.aws["arn"])]
                     self.assertEqual(len(arns), 1, f"{inst} should have one ARN")
                     self.assertRegex(arns[0], f"^{pattern}$")
+
+    def test_monitor_round_classes_have_examples_with_documented_arns(self):
+        """REQ-046: each class has an example whose ARN has the structure AWS documents."""
+        self.assert_examples_have_documented_arns(self.MONITOR_ROUND_ARNS)
+
+    # Classes once listed as having no ARN in the aws.shapes.ttl header. The Service Authorization
+    # Reference defines these (checked 2026-12-13). API Gateway ARNs have no account segment.
+    CORRECTED_ARNS = {
+        "APIGatewayResource": r"arn:aws:apigateway:[a-z0-9-]+::/restapis/[^/]+/resources/[^/]+",
+        "APIGatewayMethod": (
+            r"arn:aws:apigateway:[a-z0-9-]+::/restapis/[^/]+/resources/[^/]+/methods/[A-Z]+"
+        ),
+        "CodePipelineStage": r"arn:aws:codepipeline:[a-z0-9-]+:\d{12}:[^/:]+/[^/]+",
+        "ConfigurationRecorder": (
+            r"arn:aws:config:[a-z0-9-]+:\d{12}:configuration-recorder/[^/]+/[^/]+"
+        ),
+    }
+
+    def test_corrected_classes_have_examples_with_documented_arns(self):
+        """API Gateway resources and methods, pipeline stages and Config recorders have ARNs."""
+        self.assert_examples_have_documented_arns(self.CORRECTED_ARNS)
+
+    def test_child_arns_extend_their_parents(self):
+        """A method's ARN extends its resource's, a resource's its API's, a stage's its pipeline's."""
+        links = [
+            ("methodOf", "/methods/"),
+            ("resourceOf", "/resources/"),
+        ]
+        for prop, infix in links:
+            for child, parent in self.examples.subject_objects(self.aws[prop]):
+                with self.subTest(child=str(child)):
+                    child_arn = str(self.examples.value(child, self.aws["arn"]))
+                    parent_arn = str(self.examples.value(parent, self.aws["arn"]))
+                    self.assertTrue(child_arn.startswith(parent_arn + infix), child_arn)
+        for pipeline, stage in self.examples.subject_objects(self.aws["hasPipelineStage"]):
+            with self.subTest(child=str(stage)):
+                stage_arn = str(self.examples.value(stage, self.aws["arn"]))
+                pipeline_arn = str(self.examples.value(pipeline, self.aws["arn"]))
+                self.assertTrue(stage_arn.startswith(pipeline_arn + "/"), stage_arn)
 
     def test_consistent_labeling(self):
         """Test that examples have consistent labeling."""
