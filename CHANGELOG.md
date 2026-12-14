@@ -42,9 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `tests/test_shacl_validation.py` has a bad-data case for each new shape's main rule.
   - One example per class (two for ACM), connected to existing examples: the CDN distribution
     presents an ACM certificate, the product-docs knowledge base stores its vectors in an
-    OpenSearch Serverless collection, the access analyzer covers the organization, the Cloud WAN core network peers
-    with the main Transit Gateway, and the accelerator routes to the load balancer's Elastic IP.
-    Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS defines them.
+    OpenSearch Serverless collection, the access analyzer covers the organization, the Cloud WAN
+    core network peers with the main Transit Gateway, and the accelerator routes to the load
+    balancer's Elastic IP. Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS
+    defines them.
+- **PRD v2.5**: §3 Scope lists the 18 services above, so the coverage monitor, which reads its
+  "already covered" list from §3, stops proposing them. New REQ-046 (the classes, with example
+  ARNs following the Service Authorization Reference), REQ-047 (their relationships) and REQ-048
+  (their SHACL rules, without value lists for enumerations AWS keeps extending).
 - **Identity attachments, tags and exposure** for security and access analysis:
   - `hasExecutionRole` (`AWSResource` → `IAMRole`, sub-property of `uses`): the role the
     resource itself uses to call AWS services, e.g. a Lambda function's
