@@ -280,21 +280,36 @@ class TestExamplesValidation(BaseOntologyTest):
 
     def test_child_arns_extend_their_parents(self):
         """A method's ARN extends its resource's, a resource's its API's, a stage's its pipeline's."""
+        # (child-to-parent property, parent-to-child property, separator)
         links = [
-            ("methodOf", "/methods/"),
-            ("resourceOf", "/resources/"),
+            ("methodOf", "hasMethod", "/methods/"),
+            ("resourceOf", "hasResource", "/resources/"),
+            (None, "hasPipelineStage", "/"),
         ]
-        for prop, infix in links:
-            for child, parent in self.examples.subject_objects(self.aws[prop]):
+        for up, down, infix in links:
+            pairs = set(self.examples.subject_objects(self.aws[up])) if up else set()
+            pairs |= {(c, p) for p, c in self.examples.subject_objects(self.aws[down])}
+            for child, parent in pairs:
                 with self.subTest(child=str(child)):
                     child_arn = str(self.examples.value(child, self.aws["arn"]))
                     parent_arn = str(self.examples.value(parent, self.aws["arn"]))
                     self.assertTrue(child_arn.startswith(parent_arn + infix), child_arn)
-        for pipeline, stage in self.examples.subject_objects(self.aws["hasPipelineStage"]):
-            with self.subTest(child=str(stage)):
-                stage_arn = str(self.examples.value(stage, self.aws["arn"]))
-                pipeline_arn = str(self.examples.value(pipeline, self.aws["arn"]))
-                self.assertTrue(stage_arn.startswith(pipeline_arn + "/"), stage_arn)
+
+    def test_api_method_arns_name_their_http_verb(self):
+        """An API Gateway method's ARN ends in the method's own HTTP verb."""
+        for method in self.examples.subjects(RDF.type, self.aws["APIGatewayMethod"]):
+            with self.subTest(method=str(method)):
+                arn = str(self.examples.value(method, self.aws["arn"]))
+                verb = str(self.examples.value(method, self.aws["httpMethod"]))
+                self.assertTrue(arn.endswith("/methods/" + verb), arn)
+
+    def test_example_arns_are_unique(self):
+        """No two example resources share an ARN."""
+        owners = {}
+        for subject, arn in self.examples.subject_objects(self.aws["arn"]):
+            owners.setdefault(str(arn), set()).add(str(subject))
+        shared = {arn: sorted(s) for arn, s in owners.items() if len(s) > 1}
+        self.assertEqual(shared, {}, "ARNs used by more than one example")
 
     def test_consistent_labeling(self):
         """Test that examples have consistent labeling."""

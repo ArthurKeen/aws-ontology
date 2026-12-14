@@ -24,11 +24,13 @@
 #       addressed by its client ID within the user pool) genuinely have NO ARN in
 #       real AWS (they're sub-objects addressed by name/ID within their parent, or account/region-
 #       level singleton settings, not independently ARNed resources) — inventing
-#       one would misrepresent AWS's actual structure. Verified per-type against
-#       real AWS IAM resource-type documentation, not assumed. (Correction,
-#       2026-12-13: APIGatewayMethod, APIGatewayResource, CodePipelineStage and
-#       ConfigurationRecorder were listed here, but the Service Authorization
-#       Reference defines ARNs for all four; their examples now carry them.) (Note:
+#       one would misrepresent AWS's actual structure. The list was written from
+#       AWS's IAM resource-type documentation, and that check was wrong for four
+#       classes: on 2026-12-13 the Service Authorization Reference showed ARNs for
+#       APIGatewayMethod, APIGatewayResource, CodePipelineStage and
+#       ConfigurationRecorder, which were removed from the list and given ARNs in
+#       the examples. The classes still listed have not been rechecked one by one
+#       against that reference. (Note:
 #       IAMSAMLProvider/IAMOIDCProvider — the OTHER kind of Cognito-adjacent
 #       federation provider, attached directly to an identity pool — DO have
 #       real ARNs as IAM resources; only the user-pool-scoped kind lacks one.)
