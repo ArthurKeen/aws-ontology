@@ -289,19 +289,28 @@ class TestExamplesValidation(BaseOntologyTest):
         for up, down, infix in links:
             pairs = set(self.examples.subject_objects(self.aws[up])) if up else set()
             pairs |= {(c, p) for p, c in self.examples.subject_objects(self.aws[down])}
+            self.assertTrue(pairs, f"No examples linked by {down}; nothing to check")
             for child, parent in pairs:
                 with self.subTest(child=str(child)):
-                    child_arn = str(self.examples.value(child, self.aws["arn"]))
-                    parent_arn = str(self.examples.value(parent, self.aws["arn"]))
-                    self.assertTrue(child_arn.startswith(parent_arn + infix), child_arn)
+                    child_arn = self.examples.value(child, self.aws["arn"])
+                    parent_arn = self.examples.value(parent, self.aws["arn"])
+                    self.assertIsNotNone(child_arn, f"{child} has no ARN")
+                    self.assertIsNotNone(parent_arn, f"{parent} has no ARN")
+                    self.assertTrue(
+                        str(child_arn).startswith(str(parent_arn) + infix), str(child_arn)
+                    )
 
     def test_api_method_arns_name_their_http_verb(self):
         """An API Gateway method's ARN ends in the method's own HTTP verb."""
-        for method in self.examples.subjects(RDF.type, self.aws["APIGatewayMethod"]):
+        methods = set(self.examples.subjects(RDF.type, self.aws["APIGatewayMethod"]))
+        self.assertTrue(methods, "No APIGatewayMethod examples; nothing to check")
+        for method in methods:
             with self.subTest(method=str(method)):
-                arn = str(self.examples.value(method, self.aws["arn"]))
-                verb = str(self.examples.value(method, self.aws["httpMethod"]))
-                self.assertTrue(arn.endswith("/methods/" + verb), arn)
+                arn = self.examples.value(method, self.aws["arn"])
+                verb = self.examples.value(method, self.aws["httpMethod"])
+                self.assertIsNotNone(arn, f"{method} has no ARN")
+                self.assertIsNotNone(verb, f"{method} has no httpMethod")
+                self.assertTrue(str(arn).endswith("/methods/" + str(verb)), str(arn))
 
     def test_example_arns_are_unique(self):
         """No two example resources share an ARN."""
