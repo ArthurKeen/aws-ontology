@@ -19,8 +19,8 @@
     dcterms:creator "Arthur Keen"@en ;
     dcterms:contributor "Claude (Anthropic) -- LLM-assisted authoring and verification"@en ;
     dcterms:created "2026-07-15"^^xsd:date ;
-    dcterms:modified "2026-10-26"^^xsd:date ;
-    dcterms:description "Authored from AWS public documentation and API reference knowledge -- NOT extracted from a fixed, ingested document corpus, and NOT derived from live AWS API introspection. Every resource type's real-ARN existence is individually checked against AWS's own IAM resource-type reference rather than assumed. Independently validated by OWL 2 DL reasoning, SHACL closed-world shape validation, and an automated test suite (see :provenanceMethod / :verificationMethod for a machine-readable summary)."@en ;
+    dcterms:modified "2026-12-13"^^xsd:date ;
+    dcterms:description "Authored from AWS public documentation and API reference knowledge -- NOT extracted from a fixed, ingested document corpus, and NOT derived from live AWS API introspection. Example ARNs follow the formats in AWS's Service Authorization Reference. The classes treated as having no ARN were listed from AWS's IAM resource-type documentation; four of them were found to have ARNs on 2026-12-13, and the rest have not each been rechecked (see the aws.shapes.ttl header). Independently validated by OWL 2 DL reasoning, SHACL closed-world shape validation, and an automated test suite (see :provenanceMethod / :verificationMethod for a machine-readable summary)."@en ;
     :provenanceMethod "domain-knowledge-authored-and-verified" ;
     :verificationMethod "owl-dl-reasoning", "shacl-validation", "automated-test-suite" .
 

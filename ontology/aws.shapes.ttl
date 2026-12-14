@@ -21,7 +21,7 @@
 #       InlinePolicy, EKSPod, EventBridgeTarget, ContainerImage, Route53RecordSet,
 #       AthenaQueryExecution, EMRStep, OpenSearchIndex, CognitoIdentityProvider,
 #       and CognitoUserPoolClient (an app client is
-#       addressed by its client ID within the user pool) genuinely have NO ARN in
+#       addressed by its client ID within the user pool) are treated as having NO ARN in
 #       real AWS (they're sub-objects addressed by name/ID within their parent, or account/region-
 #       level singleton settings, not independently ARNed resources) — inventing
 #       one would misrepresent AWS's actual structure. The list was written from

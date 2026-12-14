@@ -136,6 +136,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The eight affected examples now carry ARNs, so SHACL warnings drop from 49 to 41. The four classes
   are off the no-ARN list in the header and in `test_only_by_design_warnings`. New tests pin the
   ARN formats and check that each method's, resource's and stage's ARN extends its parent's.
+  The ontology's `dcterms:description` no longer says every type's ARN was checked one by one; it
+  now says the remaining no-ARN classes have not each been rechecked against the reference.
 - **REQ-016: every property now has a domain and a range** (generic and inverse properties
   excepted). Added domains to `belongsToRegion`, `belongsToVPC`, `publishesToTopic`,
   `sendsToQueue`, `triggersStepFunction`, `usesContainerImage` (`AWSResource`) and `runsPod`

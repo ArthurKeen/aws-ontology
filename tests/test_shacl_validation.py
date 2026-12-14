@@ -138,7 +138,9 @@ class TestSHACLValidation(unittest.TestCase):
         text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
         # Only the no-ARN list, not the note naming classes that DO have ARNs.
         match = re.search(
-            r"but[\s#]+(PolicyStatement.*?)genuinely[\s#]+have[\s#]+NO[\s#]+ARN", text, re.S
+            r"but[\s#]+(PolicyStatement.*?)are[\s#]+treated[\s#]+as[\s#]+having[\s#]+NO[\s#]+ARN",
+            text,
+            re.S,
         )
         self.assertIsNotNone(match, "aws.shapes.ttl header no longer has the no-ARN class list")
         # The list is comma-separated; parentheses hold explanations, not entries.

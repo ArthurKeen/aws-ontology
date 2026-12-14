@@ -12,9 +12,9 @@
     <dcterms:contributor xml:lang="en">Claude (Anthropic) -- LLM-assisted authoring and verification</dcterms:contributor>
     <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-07-15</dcterms:created>
     <dcterms:creator xml:lang="en">Arthur Keen</dcterms:creator>
-    <dcterms:description xml:lang="en">Authored from AWS public documentation and API reference knowledge -- NOT extracted from a fixed, ingested document corpus, and NOT derived from live AWS API introspection. Every resource type's real-ARN existence is individually checked against AWS's own IAM resource-type reference rather than assumed. Independently validated by OWL 2 DL reasoning, SHACL closed-world shape validation, and an automated test suite (see :provenanceMethod / :verificationMethod for a machine-readable summary).</dcterms:description>
+    <dcterms:description xml:lang="en">Authored from AWS public documentation and API reference knowledge -- NOT extracted from a fixed, ingested document corpus, and NOT derived from live AWS API introspection. Example ARNs follow the formats in AWS's Service Authorization Reference. The classes treated as having no ARN were listed from AWS's IAM resource-type documentation; four of them were found to have ARNs on 2026-12-13, and the rest have not each been rechecked (see the aws.shapes.ttl header). Independently validated by OWL 2 DL reasoning, SHACL closed-world shape validation, and an automated test suite (see :provenanceMethod / :verificationMethod for a machine-readable summary).</dcterms:description>
     <dcterms:license rdf:resource="https://opensource.org/license/mit"/>
-    <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-10-26</dcterms:modified>
+    <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-12-13</dcterms:modified>
     <dcterms:publisher xml:lang="en">Arango</dcterms:publisher>
     <dcterms:source xml:lang="en">AWS API Reference documentation</dcterms:source>
     <dcterms:source xml:lang="en">AWS Service Documentation (docs.aws.amazon.com)</dcterms:source>

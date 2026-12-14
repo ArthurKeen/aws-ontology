@@ -279,11 +279,12 @@ class TestExamplesValidation(BaseOntologyTest):
         self.assert_examples_have_documented_arns(self.CORRECTED_ARNS)
 
     def test_child_arns_extend_their_parents(self):
-        """A method's ARN extends its resource's, a resource's its API's, a stage's its pipeline's."""
+        """A child's ARN extends its parent's: API method, resource and stage; pipeline stage."""
         # (child-to-parent property, parent-to-child property, separator)
         links = [
             ("methodOf", "hasMethod", "/methods/"),
             ("resourceOf", "hasResource", "/resources/"),
+            ("stageOf", "hasStage", "/stages/"),
             (None, "hasPipelineStage", "/"),
         ]
         for up, down, infix in links:
