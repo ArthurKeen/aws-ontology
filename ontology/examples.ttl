@@ -463,7 +463,7 @@
 
 :ProductionStage rdf:type :APIGatewayStage ;
     rdfs:label "Production Stage" ;
-    :arn "arn:aws:apigateway:us-east-1::/restapis/abc123def4/stages/production" ;
+    :arn "arn:aws:apigateway:us-east-1::/restapis/abc123def4/stages/prod" ;
     :stageName "prod" ;
     :stageOf :ProductionAPIGateway .
 

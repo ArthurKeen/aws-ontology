@@ -22,11 +22,11 @@
 #       AthenaQueryExecution, EMRStep, OpenSearchIndex, CognitoIdentityProvider,
 #       and CognitoUserPoolClient (an app client is
 #       addressed by its client ID within the user pool) are treated as having NO ARN in
-#       real AWS (they're sub-objects addressed by name/ID within their parent, or account/region-
-#       level singleton settings, not independently ARNed resources) — inventing
-#       one would misrepresent AWS's actual structure. The list was written from
-#       AWS's IAM resource-type documentation, and that check was wrong for four
-#       classes: on 2026-12-13 the Service Authorization Reference showed ARNs for
+#       real AWS (they're sub-objects addressed by name/ID within their parent, or
+#       locations, not independently ARNed resources) — inventing
+#       one would misrepresent AWS's actual structure. The list was first written
+#       without checking each class against AWS's Service Authorization Reference,
+#       and it was wrong for four classes: on 2026-12-13 that reference showed ARNs for
 #       APIGatewayMethod, APIGatewayResource, CodePipelineStage and
 #       ConfigurationRecorder, which were removed from the list and given ARNs in
 #       the examples. The classes still listed have not been rechecked one by one

@@ -313,6 +313,18 @@ class TestExamplesValidation(BaseOntologyTest):
                 self.assertIsNotNone(verb, f"{method} has no httpMethod")
                 self.assertTrue(str(arn).endswith("/methods/" + str(verb)), str(arn))
 
+    def test_api_stage_arns_name_their_stage(self):
+        """An API Gateway stage's ARN ends in the stage's own name."""
+        stages = set(self.examples.subjects(RDF.type, self.aws["APIGatewayStage"]))
+        self.assertTrue(stages, "No APIGatewayStage examples; nothing to check")
+        for stage in stages:
+            with self.subTest(stage=str(stage)):
+                arn = self.examples.value(stage, self.aws["arn"])
+                name = self.examples.value(stage, self.aws["stageName"])
+                self.assertIsNotNone(arn, f"{stage} has no ARN")
+                self.assertIsNotNone(name, f"{stage} has no stageName")
+                self.assertTrue(str(arn).endswith("/stages/" + str(name)), str(arn))
+
     def test_example_arns_are_unique(self):
         """No two example resources share an ARN."""
         owners = {}
