@@ -34,6 +34,11 @@
 #       policy references (content owned and defined by AWS, not modeled here)
 #       and a few multi-statement/trust documents are intentionally left as
 #       free text only, to avoid fabricating AWS's policy content.
+# - sh:Warning is also used for enumeration values outside a known list (REQ-048):
+#   certificateType, fileSystemType and collectionType. In third-party data such a
+#   value may be one AWS added after the list was written, so it is reported, not
+#   rejected. In this repository's own examples it is a typo:
+#   tests/test_shacl_validation.py allows only the two by-design warnings above.
 
 :AWSResourceShape a sh:NodeShape ;
     sh:targetClass :AWSResource ;

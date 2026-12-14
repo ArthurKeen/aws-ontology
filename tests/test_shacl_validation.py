@@ -61,14 +61,35 @@ class TestSHACLValidation(unittest.TestCase):
     def test_no_violations(self):
         """No sh:Violation-severity shape may be broken by current example data.
 
-        Warning-severity shapes (known, tracked data-completeness gaps — see
-        ontology/aws.shapes.ttl header) are deliberately excluded from this gate.
+        Warning-severity results are excluded from this gate; test_only_by_design_warnings
+        checks which ones the examples may produce (see the ontology/aws.shapes.ttl header).
         """
         conforms, _, results_text = self.run_validation()
         self.assertTrue(
             conforms,
             f"SHACL validation reported at least one Violation-severity result:\n{results_text}",
         )
+
+    # The by-design gaps documented in the aws.shapes.ttl header: (node shape, path).
+    BY_DESIGN_WARNINGS = {("AWSResourceShape", "arn"), ("IAMPolicyShape", "hasStatement")}
+
+    def test_only_by_design_warnings(self):
+        """The examples raise no Warning beyond the documented by-design gaps.
+
+        Other Warning shapes (e.g. REQ-048's unknown enumeration values) report possible new AWS
+        values in third-party data; in this repository's own examples they would be typos.
+        """
+        _, results_graph, _ = self.run_validation()
+        unexpected = []
+        for result in results_graph.subjects(SH.resultSeverity, SH.Warning):
+            shape = results_graph.value(result, SH.sourceShape)
+            if isinstance(shape, BNode):
+                shape = self.shapes_graph.value(predicate=SH.property, object=shape) or shape
+            path = results_graph.value(result, SH.resultPath)
+            key = (str(shape).split("#")[-1], str(path).split("#")[-1])
+            if key not in self.BY_DESIGN_WARNINGS:
+                unexpected.append((str(results_graph.value(result, SH.focusNode)), *key))
+        self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
 
     def test_shapes_file_is_valid_turtle(self):
         self.assertIsNotNone(self.shapes_graph)
@@ -254,11 +275,36 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
         self.assertFalse([r for r in found if r[2] == "Violation"])
         self.assertFalse([r for r in found if r[0] in ("GoodCert", "GoodFs") and r[1] != "arn"])
 
-    def test_enumerated_types_are_single_valued(self):
+    def test_every_known_enumerated_value_is_accepted(self):
+        values = {
+            ("ACMCertificate", "certificateType"): ["AMAZON_ISSUED", "PRIVATE", "IMPORTED"],
+            ("FSxFileSystem", "fileSystemType"): ["WINDOWS", "LUSTRE", "ONTAP", "OPENZFS"],
+            ("OpenSearchServerlessCollection", "collectionType"): [
+                "SEARCH",
+                "TIMESERIES",
+                "VECTORSEARCH",
+            ],
+        }
+        lines = []
+        for (cls, prop), vals in values.items():
+            for v in vals:
+                lines.append(f':{cls}_{v} a :{cls} ; :{prop} "{v}" .')
+        found = self.results(" ".join(lines))
+        self.assertFalse([r for r in found if r[1] != "arn"])
+
+    def test_enumerated_types_are_single_valued_strings(self):
         found = self.results(
             ':Cert a :ACMCertificate ; :certificateType "PRIVATE", "IMPORTED" . '
             ':Fs a :FSxFileSystem ; :fileSystemType "ONTAP", "LUSTRE" . '
-            ':Coll a :OpenSearchServerlessCollection ; :collectionType "SEARCH", "TIMESERIES" .'
+            ':Coll a :OpenSearchServerlessCollection ; :collectionType "SEARCH", "TIMESERIES" . '
+            ":NumCert a :ACMCertificate ; :certificateType 5 . "
+            ':LangFs a :FSxFileSystem ; :fileSystemType "ONTAP"@en . '
+            ":NumColl a :OpenSearchServerlessCollection ; :collectionType true ."
+        )
+        self.assertIn(("NumCert", "certificateType", "Violation", "ACMCertificateShape"), found)
+        self.assertIn(("LangFs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
+        self.assertIn(
+            ("NumColl", "collectionType", "Violation", "OpenSearchServerlessCollectionShape"), found
         )
         self.assertIn(("Cert", "certificateType", "Violation", "ACMCertificateShape"), found)
         self.assertIn(("Fs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
