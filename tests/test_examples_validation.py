@@ -219,7 +219,7 @@ class TestExamplesValidation(BaseOntologyTest):
         ]
         self.assertEqual(unpaired, [], "Access levels asserted without hasEffectiveAccess")
 
-    # ARN structure per class, from the "Resource types" tables of the Service Authorization
+    # REQ-046: ARN structure per class, from the "Resource types" tables of the Service Authorization
     # Reference (https://docs.aws.amazon.com/service-authorization/latest/reference/), checked
     # when these classes were added from the coverage monitor's proposals. Global Accelerator,
     # Cloud WAN (networkmanager) and IPAM ARNs have an empty region; Neptune uses the rds prefix.
@@ -245,7 +245,7 @@ class TestExamplesValidation(BaseOntologyTest):
     }
 
     def test_monitor_round_classes_have_examples_with_documented_arns(self):
-        """Each class added from the monitor's proposals has an example whose ARN has AWS's structure."""
+        """REQ-046: each class has an example whose ARN has the structure AWS documents."""
         for name, pattern in self.MONITOR_ROUND_ARNS.items():
             with self.subTest(cls=name):
                 cls = self.aws[name]

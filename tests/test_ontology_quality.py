@@ -245,6 +245,38 @@ class TestOntologyQuality(BaseOntologyTest):
                 inverse_declared, f"Inverse relationship not declared between {prop1} and {prop2}"
             )
 
+    # REQ-047: (domain, range, parent property or None) for each relationship of the REQ-046 classes.
+    MONITOR_ROUND_PROPERTIES = {
+        "usesCertificate": ("AWSResource", "ACMCertificate", "uses"),
+        "issuedByCertificateAuthority": (
+            "ACMCertificate",
+            "PrivateCertificateAuthority",
+            "dependsOn",
+        ),
+        "trustsCertificateAuthority": (
+            "RolesAnywhereTrustAnchor",
+            "PrivateCertificateAuthority",
+            "dependsOn",
+        ),
+        "accessPointFor": ("S3AccessPoint", "AWSResource", "dependsOn"),
+        "restrictedToVPC": ("S3AccessPoint", "VPC", None),
+        "hasZoneOfTrust": ("IAMAccessAnalyzer", "AWSResource", None),
+        "storesVectorsIn": ("BedrockKnowledgeBase", "AWSResource", "uses"),
+        "hasAcceleratorEndpoint": ("GlobalAccelerator", "AWSResource", "dependsOn"),
+        "peersWithTransitGateway": ("CloudWANCoreNetwork", "TransitGateway", None),
+    }
+
+    def test_monitor_round_relationships(self):
+        """REQ-047: each relationship has the domain, range and parent property the PRD states."""
+        for name, (domain, range_, parent) in self.MONITOR_ROUND_PROPERTIES.items():
+            with self.subTest(prop=name):
+                prop = self.aws[name]
+                self.assertIn((prop, RDF.type, OWL.ObjectProperty), self.graph)
+                self.assertEqual(set(self.graph.objects(prop, RDFS.domain)), {self.aws[domain]})
+                self.assertEqual(set(self.graph.objects(prop, RDFS.range)), {self.aws[range_]})
+                parents = set(self.graph.objects(prop, RDFS.subPropertyOf))
+                self.assertEqual(parents, {self.aws[parent]} if parent else set())
+
     def test_required_aws_classes(self):
         """Test that all required AWS classes from PRD are present."""
         required_classes = [

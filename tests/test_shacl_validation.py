@@ -210,7 +210,7 @@ class TestSecurityShapesRejectBadData(ShapeCases):
 
 
 class TestMonitorRoundShapesRejectBadData(ShapeCases):
-    """The shapes added with the coverage monitor's 18 classes fire on bad data.
+    """REQ-048: the shapes added with the REQ-046 classes fire on bad data.
 
     The snippets carry no ARNs, so valid cases are checked for Violations only (AWSResourceShape
     reports a missing ARN as a Warning).
@@ -237,7 +237,8 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
         )
         self.assertIn(("Ap", "restrictedToVPC", "Violation", "S3AccessPointShape"), found)
 
-    def test_enumerated_types_use_api_values(self):
+    def test_unknown_enumerated_values_warn_without_rejecting(self):
+        """REQ-048: values outside the known API list are Warnings, since AWS keeps adding values."""
         found = self.results(
             ':Cert a :ACMCertificate ; :certificateType "PUBLIC" . '
             ':Fs a :FSxFileSystem ; :fileSystemType "windows" . '
@@ -245,13 +246,24 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
             ':GoodCert a :ACMCertificate ; :certificateType "IMPORTED"^^xsd:string . '
             ':GoodFs a :FSxFileSystem ; :fileSystemType "OPENZFS" .'
         )
+        self.assertIn(("Cert", "certificateType", "Warning", "ACMCertificateShape"), found)
+        self.assertIn(("Fs", "fileSystemType", "Warning", "FSxFileSystemShape"), found)
+        self.assertIn(
+            ("Coll", "collectionType", "Warning", "OpenSearchServerlessCollectionShape"), found
+        )
+        self.assertFalse([r for r in found if r[2] == "Violation"])
+        self.assertFalse([r for r in found if r[0] in ("GoodCert", "GoodFs") and r[1] != "arn"])
+
+    def test_enumerated_types_are_single_valued(self):
+        found = self.results(
+            ':Cert a :ACMCertificate ; :certificateType "PRIVATE", "IMPORTED" . '
+            ':Fs a :FSxFileSystem ; :fileSystemType "ONTAP", "LUSTRE" . '
+            ':Coll a :OpenSearchServerlessCollection ; :collectionType "SEARCH", "TIMESERIES" .'
+        )
         self.assertIn(("Cert", "certificateType", "Violation", "ACMCertificateShape"), found)
         self.assertIn(("Fs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
         self.assertIn(
             ("Coll", "collectionType", "Violation", "OpenSearchServerlessCollectionShape"), found
-        )
-        self.assertFalse(
-            [r for r in found if r[2] == "Violation" and r[0] in ("GoodCert", "GoodFs")]
         )
 
     def test_only_private_certificates_come_from_a_private_ca(self):

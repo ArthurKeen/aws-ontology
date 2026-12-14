@@ -34,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Datatype properties: `certificateType`, `analyzerType`, `fileSystemType`, `kafkaVersion`,
     `collectionType`, `resolverEndpointDirection`.
   - SHACL: `S3AccessPointShape` (exactly one data source and at most one VPC network origin per
-    access point), the API values of `certificateType`, `fileSystemType` and `collectionType`,
+    access point), the known API values of `certificateType`, `fileSystemType` and
+    `collectionType` (an unknown value is a warning, since AWS keeps adding values),
     `PrivateCAIssuedCertificateShape` (only PRIVATE certificates are issued by a Private CA), and
     at most one zone of trust (an AWS account or organization) and type per analyzer and one
     direction per Resolver endpoint. `analyzerType` and `resolverEndpointDirection` get no value
@@ -49,7 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PRD v2.5**: §3 Scope lists the 18 services above, so the coverage monitor, which reads its
   "already covered" list from §3, stops proposing them. New REQ-046 (the classes, with example
   ARNs following the Service Authorization Reference), REQ-047 (their relationships) and REQ-048
-  (their SHACL rules, without value lists for enumerations AWS keeps extending).
+  (their SHACL rules: an enumeration value outside the known list is a warning, never a
+  violation). Tests now cite REQ-046 to REQ-048, and `test_monitor_round_relationships` pins each
+  REQ-047 property's domain, range and parent.
 - **Identity attachments, tags and exposure** for security and access analysis:
   - `hasExecutionRole` (`AWSResource` → `IAMRole`, sub-property of `uses`): the role the
     resource itself uses to call AWS services, e.g. a Lambda function's

@@ -268,16 +268,24 @@
     ] .
 
 # Enumerated values from the service APIs (CertificateDetail.Type, FileSystem.FileSystemType,
-# CollectionDetail.type). sh:pattern rather than sh:in, for the reason given at ActionShape.
+# CollectionDetail.type). AWS has added values to all three since launch, so a value outside the
+# known list is a Warning, not a Violation (REQ-048): a value AWS adds later is reported for
+# review without rejecting the data. Datatype and cardinality stay Violations.
+# sh:pattern rather than sh:in, for the reason given at ActionShape.
 :ACMCertificateShape a sh:NodeShape ;
     sh:targetClass :ACMCertificate ;
     sh:property [
         sh:path :certificateType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(AMAZON_ISSUED|PRIVATE|IMPORTED)$" ;
         sh:severity sh:Violation ;
-        sh:message "An ACM certificate's type must be AMAZON_ISSUED, PRIVATE or IMPORTED." ;
+        sh:message "An ACM certificate has at most one type." ;
+    ] ;
+    sh:property [
+        sh:path :certificateType ;
+        sh:pattern "^(AMAZON_ISSUED|PRIVATE|IMPORTED)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An ACM certificate's type is not one of the known values (AMAZON_ISSUED, PRIVATE, IMPORTED): a typo, or a value AWS added since." ;
     ] .
 
 :FSxFileSystemShape a sh:NodeShape ;
@@ -286,9 +294,14 @@
         sh:path :fileSystemType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(WINDOWS|LUSTRE|ONTAP|OPENZFS)$" ;
         sh:severity sh:Violation ;
-        sh:message "An FSx file system's type must be WINDOWS, LUSTRE, ONTAP or OPENZFS." ;
+        sh:message "An FSx file system has at most one type." ;
+    ] ;
+    sh:property [
+        sh:path :fileSystemType ;
+        sh:pattern "^(WINDOWS|LUSTRE|ONTAP|OPENZFS)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An FSx file system's type is not one of the known values (WINDOWS, LUSTRE, ONTAP, OPENZFS): a typo, or a value AWS added since." ;
     ] .
 
 :OpenSearchServerlessCollectionShape a sh:NodeShape ;
@@ -297,9 +310,14 @@
         sh:path :collectionType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
         sh:severity sh:Violation ;
-        sh:message "An OpenSearch Serverless collection's type must be SEARCH, TIMESERIES or VECTORSEARCH." ;
+        sh:message "An OpenSearch Serverless collection has at most one type." ;
+    ] ;
+    sh:property [
+        sh:path :collectionType ;
+        sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An OpenSearch Serverless collection's type is not one of the known values (SEARCH, TIMESERIES, VECTORSEARCH): a typo, or a value AWS added since." ;
     ] .
 
 # Only certificates of type PRIVATE are issued by AWS Private CA.
