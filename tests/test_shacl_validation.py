@@ -116,12 +116,16 @@ class TestSHACLValidation(unittest.TestCase):
                 == SH.MinCountConstraintComponent
             )
             if missing and key == ("AWSResourceShape", "arn"):
-                types = {
-                    str(c).split("#")[-1]
-                    for t in self.data_graph.objects(focus, RDF.type)
-                    for c in self.data_graph.transitive_objects(t, RDFS.subClassOf)
-                }
-                if types & self.NO_ARN_CLASSES:
+                # Excused only if every asserted type is (a subclass of) a no-ARN class.
+                asserted = list(self.data_graph.objects(focus, RDF.type))
+                if asserted and all(
+                    {
+                        str(c).split("#")[-1]
+                        for c in self.data_graph.transitive_objects(t, RDFS.subClassOf)
+                    }
+                    & self.NO_ARN_CLASSES
+                    for t in asserted
+                ):
                     continue
             elif missing and key in self.BY_DESIGN_WARNINGS:
                 continue
@@ -132,8 +136,11 @@ class TestSHACLValidation(unittest.TestCase):
         """NO_ARN_CLASSES names only classes the aws.shapes.ttl header documents as having no ARN."""
         text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
         # Only the no-ARN list, not the note naming classes that DO have ARNs.
-        no_arn_list = text[text.index("but PolicyStatement") : text.index("genuinely have NO ARN")]
-        documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", no_arn_list))
+        match = re.search(
+            r"but\s+(?:#\s+)?(PolicyStatement.*?)genuinely\s+have\s+NO\s+ARN", text, re.S
+        )
+        self.assertIsNotNone(match, "aws.shapes.ttl header no longer has the no-ARN class list")
+        documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", match.group(1)))
         undocumented = sorted(self.NO_ARN_CLASSES - documented)
         self.assertEqual(undocumented, [], "Classes missing from the aws.shapes.ttl header")
 

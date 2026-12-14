@@ -40,6 +40,8 @@
 #   value may be one AWS added after the list was written, so it is reported, not
 #   rejected. In this repository's own examples it is a typo:
 #   tests/test_shacl_validation.py allows only the two by-design warnings above.
+# - LambdaFunctionShape warns when a function has no execution role (REQ-044). Every
+#   example function has one, and the same test keeps it that way.
 
 :AWSResourceShape a sh:NodeShape ;
     sh:targetClass :AWSResource ;
