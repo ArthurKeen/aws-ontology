@@ -14,7 +14,7 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from rdflib import RDF, BNode, Graph
+from rdflib import RDF, RDFS, BNode, Graph
 from rdflib.namespace import SH
 
 from utils.common import get_ontology_files, get_project_root, load_ontology_graph
@@ -109,14 +109,33 @@ class TestSHACLValidation(unittest.TestCase):
             path = results_graph.value(result, SH.resultPath)
             key = (str(shape).split("#")[-1], str(path).split("#")[-1])
             focus = results_graph.value(result, SH.focusNode)
-            if key == ("AWSResourceShape", "arn"):
-                types = {str(t).split("#")[-1] for t in self.data_graph.objects(focus, RDF.type)}
+            # Only an absent value is by design; a wrong, malformed or second value is not.
+            missing = (
+                results_graph.value(result, SH.sourceConstraintComponent)
+                == SH.MinCountConstraintComponent
+            )
+            if missing and key == ("AWSResourceShape", "arn"):
+                types = {
+                    str(c).split("#")[-1]
+                    for t in self.data_graph.objects(focus, RDF.type)
+                    for c in self.data_graph.transitive_objects(t, RDFS.subClassOf)
+                }
                 if types & self.NO_ARN_CLASSES:
                     continue
-            elif key in self.BY_DESIGN_WARNINGS:
+            elif missing and key in self.BY_DESIGN_WARNINGS:
                 continue
             unexpected.append((str(focus), *key))
         self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
+
+    def test_no_arn_classes_match_the_shapes_header(self):
+        """NO_ARN_CLASSES names only classes the aws.shapes.ttl header documents as having no ARN."""
+        header = (
+            (get_project_root() / "ontology" / "aws.shapes.ttl")
+            .read_text()
+            .split(":AWSResourceShape")[0]
+        )
+        undocumented = sorted(c for c in self.NO_ARN_CLASSES if c not in header)
+        self.assertEqual(undocumented, [], "Classes missing from the aws.shapes.ttl header")
 
     def test_shapes_file_is_valid_turtle(self):
         self.assertIsNotNone(self.shapes_graph)
