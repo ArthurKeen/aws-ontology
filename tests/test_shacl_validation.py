@@ -15,7 +15,7 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from rdflib import RDF, RDFS, BNode, Graph
+from rdflib import OWL, RDF, RDFS, BNode, Graph
 from rdflib.namespace import SH
 
 from utils.common import get_ontology_files, get_project_root, load_ontology_graph
@@ -83,16 +83,12 @@ class TestSHACLValidation(unittest.TestCase):
         "IAMTrustPolicy",
         "InlinePolicy",
         "EKSPod",
-        "APIGatewayMethod",
-        "APIGatewayResource",
         "EventBridgeTarget",
         "ContainerImage",
         "Route53RecordSet",
         "AthenaQueryExecution",
         "EMRStep",
         "OpenSearchIndex",
-        "ConfigurationRecorder",
-        "CodePipelineStage",
         "CognitoIdentityProvider",
         "CognitoUserPoolClient",
     }
@@ -138,16 +134,27 @@ class TestSHACLValidation(unittest.TestCase):
         self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
 
     def test_no_arn_classes_match_the_shapes_header(self):
-        """NO_ARN_CLASSES names only classes the aws.shapes.ttl header documents as having no ARN."""
+        """NO_ARN_CLASSES and the aws.shapes.ttl header's no-ARN list name the same classes."""
         text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
         # Only the no-ARN list, not the note naming classes that DO have ARNs.
         match = re.search(
-            r"but[\s#]+(PolicyStatement.*?)genuinely[\s#]+have[\s#]+NO[\s#]+ARN", text, re.S
+            r"but[\s#]+(PolicyStatement.*?)are[\s#]+treated[\s#]+as[\s#]+having[\s#]+NO[\s#]+ARN",
+            text,
+            re.S,
         )
         self.assertIsNotNone(match, "aws.shapes.ttl header no longer has the no-ARN class list")
-        documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", match.group(1)))
-        undocumented = sorted(self.NO_ARN_CLASSES - documented)
-        self.assertEqual(undocumented, [], "Classes missing from the aws.shapes.ttl header")
+        # The list is comma-separated; parentheses hold explanations, not entries.
+        listed = re.sub(r"\(.*?\)|#", " ", match.group(1), flags=re.S)
+        documented = {w.strip() for w in re.split(r",|\band\b", listed) if w.strip()}
+        classes = {str(c).split("#")[-1] for c in self.data_graph.subjects(RDF.type, OWL.Class)}
+        self.assertEqual(
+            sorted(documented - classes), [], "The no-ARN list names terms that are not classes"
+        )
+        self.assertEqual(
+            sorted(documented ^ self.NO_ARN_CLASSES),
+            [],
+            "NO_ARN_CLASSES and the aws.shapes.ttl header's no-ARN list differ",
+        )
 
     def test_shapes_file_is_valid_turtle(self):
         self.assertIsNotNone(self.shapes_graph)

@@ -244,9 +244,9 @@ class TestExamplesValidation(BaseOntologyTest):
         "IPAM": r"arn:aws:ec2::\d{12}:ipam/[^/]+",
     }
 
-    def test_monitor_round_classes_have_examples_with_documented_arns(self):
-        """REQ-046: each class has an example whose ARN has the structure AWS documents."""
-        for name, pattern in self.MONITOR_ROUND_ARNS.items():
+    def assert_examples_have_documented_arns(self, patterns: dict[str, str]):
+        """Each class has an example, and every example has one ARN matching its pattern."""
+        for name, pattern in patterns.items():
             with self.subTest(cls=name):
                 cls = self.aws[name]
                 self.assertIn((cls, RDF.type, OWL.Class), self.ontology)
@@ -256,6 +256,82 @@ class TestExamplesValidation(BaseOntologyTest):
                     arns = [str(a) for a in self.examples.objects(inst, self.aws["arn"])]
                     self.assertEqual(len(arns), 1, f"{inst} should have one ARN")
                     self.assertRegex(arns[0], f"^{pattern}$")
+
+    def test_monitor_round_classes_have_examples_with_documented_arns(self):
+        """REQ-046: each class has an example whose ARN has the structure AWS documents."""
+        self.assert_examples_have_documented_arns(self.MONITOR_ROUND_ARNS)
+
+    # Classes once listed as having no ARN in the aws.shapes.ttl header. The Service Authorization
+    # Reference defines these (checked 2026-12-13). API Gateway ARNs have no account segment.
+    CORRECTED_ARNS = {
+        "APIGatewayResource": r"arn:aws:apigateway:[a-z0-9-]+::/restapis/[^/]+/resources/[^/]+",
+        "APIGatewayMethod": (
+            r"arn:aws:apigateway:[a-z0-9-]+::/restapis/[^/]+/resources/[^/]+/methods/[A-Z]+"
+        ),
+        "CodePipelineStage": r"arn:aws:codepipeline:[a-z0-9-]+:\d{12}:[^/:]+/[^/]+",
+        "ConfigurationRecorder": (
+            r"arn:aws:config:[a-z0-9-]+:\d{12}:configuration-recorder/[^/]+/[^/]+"
+        ),
+    }
+
+    def test_corrected_classes_have_examples_with_documented_arns(self):
+        """API Gateway resources and methods, pipeline stages and Config recorders have ARNs."""
+        self.assert_examples_have_documented_arns(self.CORRECTED_ARNS)
+
+    def test_child_arns_extend_their_parents(self):
+        """A child's ARN extends its parent's: API method, resource and stage; pipeline stage."""
+        # (child-to-parent property, parent-to-child property, separator)
+        links = [
+            ("methodOf", "hasMethod", "/methods/"),
+            ("resourceOf", "hasResource", "/resources/"),
+            ("stageOf", "hasStage", "/stages/"),
+            (None, "hasPipelineStage", "/"),
+        ]
+        for up, down, infix in links:
+            pairs = set(self.examples.subject_objects(self.aws[up])) if up else set()
+            pairs |= {(c, p) for p, c in self.examples.subject_objects(self.aws[down])}
+            self.assertTrue(pairs, f"No examples linked by {down}; nothing to check")
+            for child, parent in pairs:
+                with self.subTest(child=str(child)):
+                    child_arn = self.examples.value(child, self.aws["arn"])
+                    parent_arn = self.examples.value(parent, self.aws["arn"])
+                    self.assertIsNotNone(child_arn, f"{child} has no ARN")
+                    self.assertIsNotNone(parent_arn, f"{parent} has no ARN")
+                    self.assertTrue(
+                        str(child_arn).startswith(str(parent_arn) + infix), str(child_arn)
+                    )
+
+    def test_api_method_arns_name_their_http_verb(self):
+        """An API Gateway method's ARN ends in the method's own HTTP verb."""
+        methods = set(self.examples.subjects(RDF.type, self.aws["APIGatewayMethod"]))
+        self.assertTrue(methods, "No APIGatewayMethod examples; nothing to check")
+        for method in methods:
+            with self.subTest(method=str(method)):
+                arn = self.examples.value(method, self.aws["arn"])
+                verb = self.examples.value(method, self.aws["httpMethod"])
+                self.assertIsNotNone(arn, f"{method} has no ARN")
+                self.assertIsNotNone(verb, f"{method} has no httpMethod")
+                self.assertTrue(str(arn).endswith("/methods/" + str(verb)), str(arn))
+
+    def test_api_stage_arns_name_their_stage(self):
+        """An API Gateway stage's ARN ends in the stage's own name."""
+        stages = set(self.examples.subjects(RDF.type, self.aws["APIGatewayStage"]))
+        self.assertTrue(stages, "No APIGatewayStage examples; nothing to check")
+        for stage in stages:
+            with self.subTest(stage=str(stage)):
+                arn = self.examples.value(stage, self.aws["arn"])
+                name = self.examples.value(stage, self.aws["stageName"])
+                self.assertIsNotNone(arn, f"{stage} has no ARN")
+                self.assertIsNotNone(name, f"{stage} has no stageName")
+                self.assertTrue(str(arn).endswith("/stages/" + str(name)), str(arn))
+
+    def test_example_arns_are_unique(self):
+        """No two example resources share an ARN."""
+        owners = {}
+        for subject, arn in self.examples.subject_objects(self.aws["arn"]):
+            owners.setdefault(str(arn), set()).add(str(subject))
+        shared = {arn: sorted(s) for arn, s in owners.items() if len(s) > 1}
+        self.assertEqual(shared, {}, "ARNs used by more than one example")
 
     def test_consistent_labeling(self):
         """Test that examples have consistent labeling."""
