@@ -2761,6 +2761,204 @@
     rdfs:domain :CodePipelineStage ;
     rdfs:range xsd:integer .
 
+### Certificates and workload identity (AWS Certificate Manager, AWS Private CA, IAM Roles Anywhere)
+
+:ACMCertificate a owl:Class ;
+    rdfs:label "ACM Certificate" ;
+    rdfs:comment "A public or private TLS certificate managed by AWS Certificate Manager, for use with load balancers, CloudFront distributions, API Gateway custom domains and other integrated services" ;
+    rdfs:subClassOf :SecurityResource .
+
+:PrivateCertificateAuthority a owl:Class ;
+    rdfs:label "Private Certificate Authority" ;
+    rdfs:comment "A root or subordinate certificate authority hosted by AWS Private Certificate Authority, issuing private certificates for internal workloads" ;
+    rdfs:subClassOf :SecurityResource .
+
+:RolesAnywhereTrustAnchor a owl:Class ;
+    rdfs:label "Roles Anywhere Trust Anchor" ;
+    rdfs:comment "An IAM Roles Anywhere trust anchor: the certificate authority that workloads outside AWS present X.509 certificates from to obtain temporary IAM role credentials" ;
+    rdfs:subClassOf :IdentityResource .
+
+:usesCertificate a owl:ObjectProperty ;
+    rdfs:label "uses certificate" ;
+    rdfs:comment "Relates a resource that terminates TLS (a load balancer listener, CloudFront distribution, API Gateway custom domain, ...) to the ACM certificate it presents" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :AWSResource ;
+    rdfs:range :ACMCertificate .
+
+:issuedByCertificateAuthority a owl:ObjectProperty ;
+    rdfs:label "issued by certificate authority" ;
+    rdfs:comment "Relates a private ACM certificate to the AWS Private CA that issued it" ;
+    rdfs:subPropertyOf :dependsOn ;
+    rdfs:domain :ACMCertificate ;
+    rdfs:range :PrivateCertificateAuthority .
+
+:trustsCertificateAuthority a owl:ObjectProperty ;
+    rdfs:label "trusts certificate authority" ;
+    rdfs:comment "Relates an IAM Roles Anywhere trust anchor to the AWS Private CA whose certificates it accepts (a trust anchor can instead use an external certificate bundle, which has no ARN)" ;
+    rdfs:subPropertyOf :dependsOn ;
+    rdfs:domain :RolesAnywhereTrustAnchor ;
+    rdfs:range :PrivateCertificateAuthority .
+
+:certificateType a owl:DatatypeProperty ;
+    rdfs:label "certificate type" ;
+    rdfs:comment "How an ACM certificate was obtained: AMAZON_ISSUED, PRIVATE (issued by AWS Private CA) or IMPORTED" ;
+    rdfs:domain :ACMCertificate ;
+    rdfs:range xsd:string .
+
+### IAM Access Analyzer, AWS Network Firewall
+
+:IAMAccessAnalyzer a owl:Class ;
+    rdfs:label "IAM Access Analyzer" ;
+    rdfs:comment "An IAM Access Analyzer analyzer that reports external, internal or unused access to resources within its zone of trust (an account or an organization)" ;
+    rdfs:subClassOf :SecurityResource .
+
+:NetworkFirewall a owl:Class ;
+    rdfs:label "Network Firewall" ;
+    rdfs:comment "An AWS Network Firewall firewall: a managed, stateful network firewall and intrusion prevention service deployed into firewall subnets of a VPC" ;
+    rdfs:subClassOf :SecurityResource .
+
+:hasZoneOfTrust a owl:ObjectProperty ;
+    rdfs:label "has zone of trust" ;
+    rdfs:comment "Relates an IAM Access Analyzer analyzer to its zone of trust: the AWS account or organization whose resources it reports on. The analyzer reports access; it does not enforce anything" ;
+    rdfs:domain :IAMAccessAnalyzer ;
+    rdfs:range :AWSResource .
+
+:analyzerType a owl:DatatypeProperty ;
+    rdfs:label "analyzer type" ;
+    rdfs:comment "The zone of trust and finding type of an IAM Access Analyzer analyzer (e.g. ACCOUNT, ORGANIZATION, ACCOUNT_UNUSED_ACCESS)" ;
+    rdfs:domain :IAMAccessAnalyzer ;
+    rdfs:range xsd:string .
+
+### AWS Backup, Amazon FSx, Amazon S3 Access Points
+
+:BackupVault a owl:Class ;
+    rdfs:label "Backup Vault" ;
+    rdfs:comment "An AWS Backup vault: an encrypted container that stores and organizes recovery points" ;
+    rdfs:subClassOf :StorageResource .
+
+:FSxFileSystem a owl:Class ;
+    rdfs:label "FSx File System" ;
+    rdfs:comment "An Amazon FSx file system (FSx for Windows File Server, Lustre, NetApp ONTAP or OpenZFS)" ;
+    rdfs:subClassOf :StorageResource .
+
+:S3AccessPoint a owl:Class ;
+    rdfs:label "S3 Access Point" ;
+    rdfs:comment "A named network endpoint with its own access policy, attached to exactly one data source: an S3 bucket or an Amazon FSx (OpenZFS or ONTAP) volume. It can be restricted to requests from one VPC" ;
+    rdfs:subClassOf :StorageResource .
+
+:accessPointFor a owl:ObjectProperty ;
+    rdfs:label "access point for" ;
+    rdfs:comment "Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx for OpenZFS or ONTAP volume. Access points attach to a volume, not to the FSxFileSystem; volumes have no class in this ontology yet" ;
+    rdfs:subPropertyOf :dependsOn ;
+    rdfs:domain :S3AccessPoint ;
+    rdfs:range :AWSResource .
+
+:restrictedToVPC a owl:ObjectProperty ;
+    rdfs:label "restricted to VPC" ;
+    rdfs:comment "Relates an S3 access point whose network origin is a VPC to that VPC: the access point accepts requests only from it. The access point is a regional S3 endpoint, not a resource deployed in the VPC, so belongsToVPC does not apply" ;
+    rdfs:domain :S3AccessPoint ;
+    rdfs:range :VPC .
+
+:fileSystemType a owl:DatatypeProperty ;
+    rdfs:label "file system type" ;
+    rdfs:comment "The Amazon FSx file system type: WINDOWS, LUSTRE, ONTAP or OPENZFS" ;
+    rdfs:domain :FSxFileSystem ;
+    rdfs:range xsd:string .
+
+### Amazon Neptune, Amazon ElastiCache Serverless, Amazon Aurora DSQL
+
+:NeptuneCluster a owl:Class ;
+    rdfs:label "Neptune Cluster" ;
+    rdfs:comment "An Amazon Neptune graph database cluster. Its ARN uses the rds service prefix (arn:aws:rds:region:account:cluster:name)" ;
+    rdfs:subClassOf :DatabaseResource .
+
+:ElastiCacheServerlessCache a owl:Class ;
+    rdfs:label "ElastiCache Serverless Cache" ;
+    rdfs:comment "An Amazon ElastiCache serverless cache (Valkey, Redis OSS or Memcached) that scales capacity automatically, without provisioned nodes" ;
+    rdfs:subClassOf :DatabaseResource .
+
+:AuroraDSQLCluster a owl:Class ;
+    rdfs:label "Aurora DSQL Cluster" ;
+    rdfs:comment "An Amazon Aurora DSQL cluster: a serverless, distributed PostgreSQL-compatible database, optionally peered with clusters in other regions" ;
+    rdfs:subClassOf :DatabaseResource .
+
+### Amazon MSK, Amazon OpenSearch Serverless
+
+:MSKCluster a owl:Class ;
+    rdfs:label "MSK Cluster" ;
+    rdfs:comment "An Amazon Managed Streaming for Apache Kafka (MSK) cluster, provisioned or serverless" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:OpenSearchServerlessCollection a owl:Class ;
+    rdfs:label "OpenSearch Serverless Collection" ;
+    rdfs:comment "An Amazon OpenSearch Serverless collection: a group of indexes for search, time series or vector search, with capacity managed by the service" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:storesVectorsIn a owl:ObjectProperty ;
+    rdfs:label "stores vectors in" ;
+    rdfs:comment "Relates a Bedrock knowledge base to the vector store holding its embeddings (e.g. an OpenSearch Serverless collection or an Aurora cluster)" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :BedrockKnowledgeBase ;
+    rdfs:range :AWSResource .
+
+:kafkaVersion a owl:DatatypeProperty ;
+    rdfs:label "Kafka version" ;
+    rdfs:comment "The Apache Kafka version running on an MSK cluster" ;
+    rdfs:domain :MSKCluster ;
+    rdfs:range xsd:string .
+
+:collectionType a owl:DatatypeProperty ;
+    rdfs:label "collection type" ;
+    rdfs:comment "The OpenSearch Serverless collection type: SEARCH, TIMESERIES or VECTORSEARCH" ;
+    rdfs:domain :OpenSearchServerlessCollection ;
+    rdfs:range xsd:string .
+
+### Route 53 Resolver, VPC Lattice, Global Accelerator, Cloud WAN, VPC IPAM
+
+:Route53ResolverEndpoint a owl:Class ;
+    rdfs:label "Route 53 Resolver Endpoint" ;
+    rdfs:comment "A Route 53 Resolver endpoint: network interfaces in a VPC that forward DNS queries between the VPC and on-premises networks" ;
+    rdfs:subClassOf :NetworkingResource .
+
+:VPCLatticeService a owl:Class ;
+    rdfs:label "VPC Lattice Service" ;
+    rdfs:comment "An Amazon VPC Lattice service: an independently deployable application unit reachable across VPCs and accounts through a service network" ;
+    rdfs:subClassOf :NetworkingResource .
+
+:GlobalAccelerator a owl:Class ;
+    rdfs:label "Global Accelerator" ;
+    rdfs:comment "An AWS Global Accelerator accelerator: static anycast IP addresses that route traffic over the AWS global network to endpoints such as load balancers, EC2 instances or Elastic IPs. It is a global resource; its ARN has no region" ;
+    rdfs:subClassOf :NetworkingResource .
+
+:CloudWANCoreNetwork a owl:Class ;
+    rdfs:label "Cloud WAN Core Network" ;
+    rdfs:comment "An AWS Cloud WAN core network: a policy-defined global network connecting VPCs, sites and Transit Gateways across regions. Its ARN uses the networkmanager prefix and has no region" ;
+    rdfs:subClassOf :NetworkingResource .
+
+:IPAM a owl:Class ;
+    rdfs:label "IPAM" ;
+    rdfs:comment "An Amazon VPC IP Address Manager (IPAM) that plans, allocates and monitors IP addresses across regions and accounts. Its ARN uses the ec2 prefix and has no region" ;
+    rdfs:subClassOf :NetworkingResource .
+
+:hasAcceleratorEndpoint a owl:ObjectProperty ;
+    rdfs:label "has accelerator endpoint" ;
+    rdfs:comment "Relates a Global Accelerator to an endpoint it routes traffic to (an Application or Network Load Balancer, EC2 instance or Elastic IP)" ;
+    rdfs:subPropertyOf :dependsOn ;
+    rdfs:domain :GlobalAccelerator ;
+    rdfs:range :AWSResource .
+
+:peersWithTransitGateway a owl:ObjectProperty ;
+    rdfs:label "peers with transit gateway" ;
+    rdfs:comment "Relates a Cloud WAN core network to a Transit Gateway it has a peering with" ;
+    rdfs:domain :CloudWANCoreNetwork ;
+    rdfs:range :TransitGateway .
+
+:resolverEndpointDirection a owl:DatatypeProperty ;
+    rdfs:label "resolver endpoint direction" ;
+    rdfs:comment "Whether a Route 53 Resolver endpoint accepts DNS queries into the VPC (INBOUND) or forwards them out of it (OUTBOUND)" ;
+    rdfs:domain :Route53ResolverEndpoint ;
+    rdfs:range xsd:string .
+
 # Identity attachments, resource tags and exposure (security analysis)
 :hasExecutionRole a owl:ObjectProperty ;
     rdfs:label "has execution role" ;

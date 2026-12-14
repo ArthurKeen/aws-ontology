@@ -11,6 +11,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The ontology coverage monitor (`tools/propose_ontology_updates.py`) can use OpenAI: set an
   `OPENAI_API_KEY` repository secret, and optionally an `OPENAI_MODEL` variable (default
   `gpt-5.5`). Claude is still used when `ANTHROPIC_API_KEY` is set.
+- **18 classes from the coverage monitor's proposals** (PR #29), each with an ARN format
+  checked against the [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html):
+  - Security: `ACMCertificate`, `PrivateCertificateAuthority`, `IAMAccessAnalyzer`,
+    `NetworkFirewall`; identity: `RolesAnywhereTrustAnchor`.
+  - Storage: `BackupVault`, `FSxFileSystem`, `S3AccessPoint`; database: `NeptuneCluster`,
+    `ElastiCacheServerlessCache`, `AuroraDSQLCluster`; analytics: `MSKCluster`,
+    `OpenSearchServerlessCollection`.
+  - Networking: `Route53ResolverEndpoint`, `VPCLatticeService`, `GlobalAccelerator`,
+    `CloudWANCoreNetwork`, `IPAM`.
+  - Object properties: `usesCertificate` (`AWSResource` → `ACMCertificate`, sub-property of
+    `uses`), `issuedByCertificateAuthority` and `trustsCertificateAuthority` (to
+    `PrivateCertificateAuthority`, sub-properties of `dependsOn`), `accessPointFor`
+    (`S3AccessPoint` → `AWSResource`), `storesVectorsIn` (`BedrockKnowledgeBase` → `AWSResource`),
+    `hasAcceleratorEndpoint` (`GlobalAccelerator` → `AWSResource`) and
+    `peersWithTransitGateway` (`CloudWANCoreNetwork` → `TransitGateway`), and `hasZoneOfTrust`
+    (`IAMAccessAnalyzer` → `AWSResource`): the account or organization an analyzer reports on.
+    `accessPointFor` ranges over `AWSResource` because an access point can be attached to an
+    FSx volume instead of a bucket. `restrictedToVPC` (`S3AccessPoint` → `VPC`) records an access
+    point's VPC network origin; the access point is not deployed in the VPC, so `belongsToVPC`
+    does not apply.
+  - Datatype properties: `certificateType`, `analyzerType`, `fileSystemType`, `kafkaVersion`,
+    `collectionType`, `resolverEndpointDirection`.
+  - SHACL: `S3AccessPointShape` (exactly one data source and at most one VPC network origin per
+    access point), the API values of `certificateType`, `fileSystemType` and `collectionType`,
+    `PrivateCAIssuedCertificateShape` (only PRIVATE certificates are issued by a Private CA), and
+    at most one zone of trust (an AWS account or organization) and type per analyzer and one
+    direction per Resolver endpoint. `analyzerType` and `resolverEndpointDirection` get no value
+    list, because AWS has added values to both since they were introduced.
+    `tests/test_shacl_validation.py` has a bad-data case for each new shape's main rule.
+  - One example per class (two for ACM), connected to existing examples: the CDN distribution
+    presents an ACM certificate, the product-docs knowledge base stores its vectors in an
+    OpenSearch Serverless collection, the access analyzer covers the organization, the Cloud WAN core network peers
+    with the main Transit Gateway, and the accelerator routes to the load balancer's Elastic IP.
+    Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS defines them.
 - **Identity attachments, tags and exposure** for security and access analysis:
   - `hasExecutionRole` (`AWSResource` → `IAMRole`, sub-property of `uses`): the role the
     resource itself uses to call AWS services, e.g. a Lambda function's

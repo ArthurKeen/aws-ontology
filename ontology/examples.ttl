@@ -1414,6 +1414,137 @@
     :attachesDirectConnectGateway :CorpDXGateway ;
     :environment "production" .
 
+# Examples for ACM, AWS Private CA and IAM Roles Anywhere (the existing CDNDistribution presents a public certificate)
+:PublicWebCertificate rdf:type :ACMCertificate ;
+    rdfs:label "Public Web Certificate" ;
+    :arn "arn:aws:acm:us-east-1:123456789012:certificate/a1b2c3d4-1111-2222-3333-example00001" ;
+    :certificateType "AMAZON_ISSUED"^^xsd:string ;
+    :environment "production" .
+
+:InternalRootCA rdf:type :PrivateCertificateAuthority ;
+    rdfs:label "Internal Root CA" ;
+    :arn "arn:aws:acm-pca:us-east-1:123456789012:certificate-authority/a1b2c3d4-1111-2222-3333-example00002" ;
+    :environment "production" .
+
+:InternalServiceCertificate rdf:type :ACMCertificate ;
+    rdfs:label "Internal Service Certificate" ;
+    :arn "arn:aws:acm:us-east-1:123456789012:certificate/a1b2c3d4-1111-2222-3333-example00003" ;
+    :certificateType "PRIVATE"^^xsd:string ;
+    :issuedByCertificateAuthority :InternalRootCA ;
+    :environment "production" .
+
+:OnPremWorkloadTrustAnchor rdf:type :RolesAnywhereTrustAnchor ;
+    rdfs:label "On-Premises Workload Trust Anchor" ;
+    :arn "arn:aws:rolesanywhere:us-east-1:123456789012:trust-anchor/a1b2c3d4-1111-2222-3333-example00004" ;
+    :trustsCertificateAuthority :InternalRootCA ;
+    :environment "production" .
+
+:CDNDistribution :usesCertificate :PublicWebCertificate .
+
+# Examples for IAM Access Analyzer (zone of trust: the existing MainOrganization) and AWS Network Firewall
+:OrganizationAccessAnalyzer rdf:type :IAMAccessAnalyzer ;
+    rdfs:label "Organization Access Analyzer" ;
+    :arn "arn:aws:access-analyzer:us-east-1:123456789012:analyzer/organization-analyzer" ;
+    :analyzerType "ORGANIZATION"^^xsd:string ;
+    :hasZoneOfTrust :MainOrganization ;
+    :environment "production" .
+
+:ProductionNetworkFirewall rdf:type :NetworkFirewall ;
+    rdfs:label "Production Network Firewall" ;
+    :arn "arn:aws:network-firewall:us-east-1:123456789012:firewall/production-firewall" ;
+    :belongsToVPC :ProductionVPC ;
+    :environment "production" .
+
+# Examples for AWS Backup, Amazon FSx and S3 Access Points
+:ProductionBackupVault rdf:type :BackupVault ;
+    rdfs:label "Production Backup Vault" ;
+    :arn "arn:aws:backup:us-east-1:123456789012:backup-vault:production-vault" ;
+    :encryptedWith :AppDataEncryptionKey ;
+    :environment "production" .
+
+:SharedFilesFileSystem rdf:type :FSxFileSystem ;
+    rdfs:label "Shared Files File System" ;
+    :arn "arn:aws:fsx:us-east-1:123456789012:file-system/fs-0123456789abcdef0" ;
+    :fileSystemType "ONTAP"^^xsd:string ;
+    :belongsToVPC :ProductionVPC ;
+    :encryptedWith :AppDataEncryptionKey ;
+    :environment "production" .
+
+:ArtifactsVPCAccessPoint rdf:type :S3AccessPoint ;
+    rdfs:label "Artifacts VPC Access Point" ;
+    :arn "arn:aws:s3:us-east-1:123456789012:accesspoint/artifacts-vpc-only" ;
+    :accessPointFor :CompanyArtifacts ;
+    :restrictedToVPC :ProductionVPC ;
+    :environment "production" .
+
+# Examples for Amazon Neptune, ElastiCache Serverless and Aurora DSQL
+:KnowledgeGraphCluster rdf:type :NeptuneCluster ;
+    rdfs:label "Knowledge Graph Cluster" ;
+    :arn "arn:aws:rds:us-east-1:123456789012:cluster:knowledge-graph" ;
+    :engine "neptune"^^xsd:string ;
+    :belongsToVPC :ProductionVPC ;
+    :encryptedWith :AppDataEncryptionKey ;
+    :environment "production" .
+
+:SessionServerlessCache rdf:type :ElastiCacheServerlessCache ;
+    rdfs:label "Session Serverless Cache" ;
+    :arn "arn:aws:elasticache:us-east-1:123456789012:serverlesscache:session-cache" ;
+    :engine "valkey"^^xsd:string ;
+    :belongsToVPC :ProductionVPC ;
+    :environment "production" .
+
+:OrdersDSQLCluster rdf:type :AuroraDSQLCluster ;
+    rdfs:label "Orders DSQL Cluster" ;
+    :arn "arn:aws:dsql:us-east-1:123456789012:cluster/abcdefghijklmnopqrstuvwxyz" ;
+    :environment "production" .
+
+# Examples for Amazon MSK and OpenSearch Serverless (the existing ProductDocsKnowledgeBase stores its vectors in the collection)
+:EventsMSKCluster rdf:type :MSKCluster ;
+    rdfs:label "Events MSK Cluster" ;
+    :arn "arn:aws:kafka:us-east-1:123456789012:cluster/events/a1b2c3d4-1111-2222-3333-example00005-1" ;
+    :kafkaVersion "3.6.0"^^xsd:string ;
+    :belongsToVPC :ProductionVPC ;
+    :encryptedWith :AppDataEncryptionKey ;
+    :environment "production" .
+
+:ProductDocsVectorCollection rdf:type :OpenSearchServerlessCollection ;
+    rdfs:label "Product Docs Vector Collection" ;
+    :arn "arn:aws:aoss:us-east-1:123456789012:collection/abcdef0123456789wxyz" ;
+    :collectionType "VECTORSEARCH"^^xsd:string ;
+    :environment "production" .
+
+:ProductDocsKnowledgeBase :storesVectorsIn :ProductDocsVectorCollection .
+
+# Examples for Route 53 Resolver, VPC Lattice, Global Accelerator, Cloud WAN and IPAM
+:CorpDNSInboundEndpoint rdf:type :Route53ResolverEndpoint ;
+    rdfs:label "Corporate DNS Inbound Endpoint" ;
+    :arn "arn:aws:route53resolver:us-east-1:123456789012:resolver-endpoint/rslvr-in-0123456789abcdef0" ;
+    :resolverEndpointDirection "INBOUND"^^xsd:string ;
+    :belongsToVPC :ProductionVPC ;
+    :environment "production" .
+
+:CheckoutLatticeService rdf:type :VPCLatticeService ;
+    rdfs:label "Checkout Lattice Service" ;
+    :arn "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0123456789abcdef0" ;
+    :environment "production" .
+
+:WebGlobalAccelerator rdf:type :GlobalAccelerator ;
+    rdfs:label "Web Global Accelerator" ;
+    :arn "arn:aws:globalaccelerator::123456789012:accelerator/a1b2c3d4-1111-2222-3333-example00006" ;
+    :hasAcceleratorEndpoint :LoadBalancerEIP ;
+    :environment "production" .
+
+:GlobalCoreNetwork rdf:type :CloudWANCoreNetwork ;
+    rdfs:label "Global Core Network" ;
+    :arn "arn:aws:networkmanager::123456789012:core-network/core-network-0123456789abcdef0" ;
+    :peersWithTransitGateway :MainTransitGateway ;
+    :environment "production" .
+
+:OrganizationIPAM rdf:type :IPAM ;
+    rdfs:label "Organization IPAM" ;
+    :arn "arn:aws:ec2::123456789012:ipam/ipam-0123456789abcdef0" ;
+    :environment "production" .
+
 # Resource tags (key-value metadata; tags have no ARN)
 :WebTeamOwnerTag rdf:type :Tag ;
     rdfs:label "owner=web-team" ;

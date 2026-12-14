@@ -28,6 +28,12 @@
     <verificationMethod>owl-dl-reasoning</verificationMethod>
     <verificationMethod>shacl-validation</verificationMethod>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#ACMCertificate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>A public or private TLS certificate managed by AWS Certificate Manager, for use with load balancers, CloudFront distributions, API Gateway custom domains and other integrated services</rdfs:comment>
+    <rdfs:label>ACM Certificate</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#AIResource">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdf:type rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
@@ -157,6 +163,12 @@
     <rdfs:label>Athena WorkGroup</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AnalyticsResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#AuroraDSQLCluster">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon Aurora DSQL cluster: a serverless, distributed PostgreSQL-compatible database, optionally peered with clusters in other regions</rdfs:comment>
+    <rdfs:label>Aurora DSQL Cluster</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DatabaseResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#AutoScalingGroup">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>An Amazon EC2 Auto Scaling group</rdfs:comment>
@@ -168,6 +180,12 @@
     <rdfs:comment>An isolated location within a region</rdfs:comment>
     <rdfs:label>Availability Zone</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#BackupVault">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An AWS Backup vault: an encrypted container that stores and organizes recovery points</rdfs:comment>
+    <rdfs:label>Backup Vault</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#StorageResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#BedrockAgent">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -222,6 +240,12 @@
     <rdfs:comment>A CloudTrail log entry</rdfs:comment>
     <rdfs:label>CloudTrail Log</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#MonitoringResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#CloudWANCoreNetwork">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An AWS Cloud WAN core network: a policy-defined global network connecting VPCs, sites and Transit Gateways across regions. Its ARN uses the networkmanager prefix and has no region</rdfs:comment>
+    <rdfs:label>Cloud WAN Core Network</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#CloudWatchAlarm">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -531,6 +555,12 @@
     <rdfs:label>ElastiCache Replication Group</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DatabaseResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#ElastiCacheServerlessCache">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon ElastiCache serverless cache (Valkey, Redis OSS or Memcached) that scales capacity automatically, without provisioned nodes</rdfs:comment>
+    <rdfs:label>ElastiCache Serverless Cache</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DatabaseResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#ElasticIP">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>An Elastic IP address</rdfs:comment>
@@ -556,6 +586,12 @@
     <rdfs:label>EventBridge Target</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IntegrationResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#FSxFileSystem">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon FSx file system (FSx for Windows File Server, Lustre, NetApp ONTAP or OpenZFS)</rdfs:comment>
+    <rdfs:label>FSx File System</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#StorageResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#FargateService">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>A serverless container service using AWS Fargate</rdfs:comment>
@@ -567,6 +603,12 @@
     <rdfs:comment>An Amazon Bedrock foundation model available for invocation</rdfs:comment>
     <rdfs:label>Foundation Model</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AIResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#GlobalAccelerator">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An AWS Global Accelerator accelerator: static anycast IP addresses that route traffic over the AWS global network to endpoints such as load balancers, EC2 instances or Elastic IPs. It is a global resource; its ARN has no region</rdfs:comment>
+    <rdfs:label>Global Accelerator</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#GlueCrawler">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -602,6 +644,12 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>A threat detection finding generated by a GuardDuty detector</rdfs:comment>
     <rdfs:label>GuardDuty Finding</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#IAMAccessAnalyzer">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An IAM Access Analyzer analyzer that reports external, internal or unused access to resources within its zone of trust (an account or an organization)</rdfs:comment>
+    <rdfs:label>IAM Access Analyzer</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#IAMEntity">
@@ -672,6 +720,12 @@
     <rdfs:label>IAM User</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMEntity"/>
     <rdfs:subClassOf rdf:nodeID="cb1d71dd1c14f641e93b7fa35a360d25c0ecf87843e4211645a5f033e0ac91b3107"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#IPAM">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon VPC IP Address Manager (IPAM) that plans, allocates and monitors IP addresses across regions and accounts. Its ARN uses the ec2 prefix and has no region</rdfs:comment>
+    <rdfs:label>IPAM</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#IdentityCenterGroup">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -768,6 +822,12 @@
     <rdfs:label>Lambda Function</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#ComputeResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#MSKCluster">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon Managed Streaming for Apache Kafka (MSK) cluster, provisioned or serverless</rdfs:comment>
+    <rdfs:label>MSK Cluster</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AnalyticsResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#ManagedPolicy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>An IAM managed policy (AWS or Customer managed)</rdfs:comment>
@@ -799,10 +859,22 @@
     <rdfs:label>NAT Gateway</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#NeptuneCluster">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon Neptune graph database cluster. Its ARN uses the rds service prefix (arn:aws:rds:region:account:cluster:name)</rdfs:comment>
+    <rdfs:label>Neptune Cluster</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DatabaseResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#NetworkACL">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>A network access control list</rdfs:comment>
     <rdfs:label>Network ACL</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#NetworkFirewall">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An AWS Network Firewall firewall: a managed, stateful network firewall and intrusion prevention service deployed into firewall subnets of a VPC</rdfs:comment>
+    <rdfs:label>Network Firewall</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#NetworkInterface">
@@ -838,6 +910,12 @@
     <rdfs:label>OpenSearch Index</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AnalyticsResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#OpenSearchServerlessCollection">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon OpenSearch Serverless collection: a group of indexes for search, time series or vector search, with capacity managed by the service</rdfs:comment>
+    <rdfs:label>OpenSearch Serverless Collection</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AnalyticsResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#Organization">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>The root container for an AWS Organization, grouping member accounts under centralized management</rdfs:comment>
@@ -863,6 +941,12 @@
     <rdfs:label>Policy Statement</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IdentityResource"/>
     <rdfs:subClassOf rdf:nodeID="cb250860ea058ea717ddb2a13a6b09fd633abec23c6d8fb4652a55a88760bfe6837"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#PrivateCertificateAuthority">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>A root or subordinate certificate authority hosted by AWS Private Certificate Authority, issuing private certificates for internal workloads</rdfs:comment>
+    <rdfs:label>Private Certificate Authority</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#SecurityResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#RDSCluster">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -899,6 +983,12 @@
     <rdfs:comment>An AWS resource ARN</rdfs:comment>
     <rdfs:label>Resource</rdfs:label>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#RolesAnywhereTrustAnchor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An IAM Roles Anywhere trust anchor: the certificate authority that workloads outside AWS present X.509 certificates from to obtain temporary IAM role credentials</rdfs:comment>
+    <rdfs:label>Roles Anywhere Trust Anchor</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IdentityResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#Route53HealthCheck">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>A Route 53 health check monitoring an endpoint's availability</rdfs:comment>
@@ -917,11 +1007,23 @@
     <rdfs:label>Route 53 Record Set</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#Route53ResolverEndpoint">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>A Route 53 Resolver endpoint: network interfaces in a VPC that forward DNS queries between the VPC and on-premises networks</rdfs:comment>
+    <rdfs:label>Route 53 Resolver Endpoint</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#RouteTable">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>A VPC route table</rdfs:comment>
     <rdfs:label>Route Table</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#S3AccessPoint">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>A named network endpoint with its own access policy, attached to exactly one data source: an S3 bucket or an Amazon FSx (OpenZFS or ONTAP) volume. It can be restricted to requests from one VPC</rdfs:comment>
+    <rdfs:label>S3 Access Point</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#StorageResource"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#S3Bucket">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
@@ -1112,6 +1214,12 @@
     <rdfs:label>VPC Endpoint</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#VPCLatticeService">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:comment>An Amazon VPC Lattice service: an independently deployable application unit reachable across VPCs and accounts through a service network</rdfs:comment>
+    <rdfs:label>VPC Lattice Service</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#NetworkingResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#WAFIPSet">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
     <rdfs:comment>An AWS WAF IP set defining a list of IP addresses or CIDR ranges for allow/block matching</rdfs:comment>
@@ -1136,6 +1244,14 @@
     <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#Action"/>
     <rdfs:label>access level</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#accessPointFor">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an S3 access point to the data source it provides access to: an S3 bucket, or an Amazon FSx for OpenZFS or ONTAP volume. Access points attach to a volume, not to the FSxFileSystem; volumes have no class in this ontology yet</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#S3AccessPoint"/>
+    <rdfs:label>access point for</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#activityOf">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -1166,6 +1282,13 @@
     <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
     <rdfs:label>allocates cost to</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#analyzerType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>The zone of trust and finding type of an IAM Access Analyzer analyzer (e.g. ACCOUNT, ORGANIZATION, ACCOUNT_UNUSED_ACCESS)</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMAccessAnalyzer"/>
+    <rdfs:label>analyzer type</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#analyzesStream">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -1388,6 +1511,13 @@
     <rdfs:label>can write</rdfs:label>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#hasEffectiveAccess"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#certificateType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>How an ACM certificate was obtained: AMAZON_ISSUED, PRIVATE (issued by AWS Private CA) or IMPORTED</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#ACMCertificate"/>
+    <rdfs:label>certificate type</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#chargedBy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:comment>Inverse of incurs charge for</rdfs:comment>
@@ -1410,6 +1540,13 @@
     <rdfs:label>cluster hosts</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
     <owl:inverseOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#runsOnCluster"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#collectionType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>The OpenSearch Serverless collection type: SEARCH, TIMESERIES or VECTORSEARCH</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#OpenSearchServerlessCollection"/>
+    <rdfs:label>collection type</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#complianceStandard">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
@@ -1762,6 +1899,13 @@
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#CognitoUserPool"/>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#uses"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#fileSystemType">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>The Amazon FSx file system type: WINDOWS, LUSTRE, ONTAP or OPENZFS</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#FSxFileSystem"/>
+    <rdfs:label>file system type</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#findingSeverity">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:comment>GuardDuty finding severity score (0.1-8.9)</rdfs:comment>
@@ -1805,6 +1949,14 @@
     <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#BedrockGuardrail"/>
     <rdfs:label>guardrail action</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasAcceleratorEndpoint">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates a Global Accelerator to an endpoint it routes traffic to (an Application or Network Load Balancer, EC2 instance or Elastic IP)</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#GlobalAccelerator"/>
+    <rdfs:label>has accelerator endpoint</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasAccount">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
@@ -2186,6 +2338,13 @@
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#DirectConnectVirtualInterface"/>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#contains"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasZoneOfTrust">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an IAM Access Analyzer analyzer to its zone of trust: the AWS account or organization whose resources it reports on. The analyzer reports access; it does not enforce anything</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMAccessAnalyzer"/>
+    <rdfs:label>has zone of trust</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#healthCheckPath">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:comment>Health check path for target group</rdfs:comment>
@@ -2319,6 +2478,21 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:comment>Indicates source relationship between resources</rdfs:comment>
     <rdfs:label>is source for</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#issuedByCertificateAuthority">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates a private ACM certificate to the AWS Private CA that issued it</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#ACMCertificate"/>
+    <rdfs:label>issued by certificate authority</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#PrivateCertificateAuthority"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#kafkaVersion">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>The Apache Kafka version running on an MSK cluster</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#MSKCluster"/>
+    <rdfs:label>Kafka version</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#keyName">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
@@ -2557,6 +2731,13 @@
     <rdfs:label>path</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#peersWithTransitGateway">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates a Cloud WAN core network to a Transit Gateway it has a peering with</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#CloudWANCoreNetwork"/>
+    <rdfs:label>peers with transit gateway</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#TransitGateway"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#performanceMode">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:comment>EFS performance mode</rdfs:comment>
@@ -2764,6 +2945,13 @@
     <rdfs:label>reservation ID</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#resolverEndpointDirection">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:comment>Whether a Route 53 Resolver endpoint accepts DNS queries into the VPC (INBOUND) or forwards them out of it (OUTBOUND)</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#Route53ResolverEndpoint"/>
+    <rdfs:label>resolver endpoint direction</rdfs:label>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#resourceId">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:comment>AWS resource identifier</rdfs:comment>
@@ -2797,6 +2985,13 @@
     <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
     <rdfs:label>resource state</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#restrictedToVPC">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an S3 access point whose network origin is a VPC to that VPC: the access point accepts requests only from it. The access point is a regional S3 endpoint, not a resource deployed in the VPC, so belongsToVPC does not apply</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#S3AccessPoint"/>
+    <rdfs:label>restricted to VPC</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#VPC"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#retentionPeriodDays">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
@@ -3010,6 +3205,14 @@
     <rdfs:label>stored in repository</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#ECRRepository"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#storesVectorsIn">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates a Bedrock knowledge base to the vector store holding its embeddings (e.g. an OpenSearch Serverless collection or an Aurora cluster)</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#BedrockKnowledgeBase"/>
+    <rdfs:label>stores vectors in</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#uses"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#subscribesTo">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:comment>Indicates that a service subscribes to an SNS topic or SQS queue</rdfs:comment>
@@ -3111,6 +3314,14 @@
     <rdfs:label>triggers step function</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#StepFunction"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#trustsCertificateAuthority">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an IAM Roles Anywhere trust anchor to the AWS Private CA whose certificates it accepts (a trust anchor can instead use an external certificate bundle, which has no ARN)</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#RolesAnywhereTrustAnchor"/>
+    <rdfs:label>trusts certificate authority</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#PrivateCertificateAuthority"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#usedBy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:comment>Inverse of uses</rdfs:comment>
@@ -3121,6 +3332,14 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
     <rdfs:comment>Indicates usage relationship between resources</rdfs:comment>
     <rdfs:label>uses</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#usesCertificate">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates a resource that terminates TLS (a load balancer listener, CloudFront distribution, API Gateway custom domain, ...) to the ACM certificate it presents</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#AWSResource"/>
+    <rdfs:label>uses certificate</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#ACMCertificate"/>
+    <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#uses"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#usesContainerImage">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
