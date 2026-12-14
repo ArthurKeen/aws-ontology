@@ -18,11 +18,12 @@
 #   ...-policy-statement-coverage were closed once this was confirmed):
 #     * :arn — most AWSResource subclasses have a real AWS ARN and were backfilled,
 #       but PolicyStatement, AWSRegion, AvailabilityZone, IAMTrustPolicy,
-#       InlinePolicy, EKSPod, APIGatewayMethod/Resource, EventBridgeTarget,
-#       ContainerImage, Route53RecordSet, AthenaQueryExecution, EMRStep,
-#       OpenSearchIndex, ConfigurationRecorder, CodePipelineStage, and
-#       CognitoIdentityProvider genuinely have NO ARN in real AWS (they're
-#       sub-objects addressed by name/ID within their parent, or account/region-
+#       InlinePolicy, EKSPod, APIGatewayMethod, APIGatewayResource,
+#       EventBridgeTarget, ContainerImage, Route53RecordSet, AthenaQueryExecution,
+#       EMRStep, OpenSearchIndex, ConfigurationRecorder, CodePipelineStage,
+#       CognitoIdentityProvider, and CognitoUserPoolClient (an app client is
+#       addressed by its client ID within the user pool) genuinely have NO ARN in
+#       real AWS (they're sub-objects addressed by name/ID within their parent, or account/region-
 #       level singleton settings, not independently ARNed resources) — inventing
 #       one would misrepresent AWS's actual structure. Verified per-type against
 #       real AWS IAM resource-type documentation, not assumed. (Note:
@@ -34,6 +35,13 @@
 #       policy references (content owned and defined by AWS, not modeled here)
 #       and a few multi-statement/trust documents are intentionally left as
 #       free text only, to avoid fabricating AWS's policy content.
+# - sh:Warning is also used for enumeration values outside a known list (REQ-048):
+#   certificateType, fileSystemType and collectionType. In third-party data such a
+#   value may be one AWS added after the list was written, so it is reported, not
+#   rejected. In this repository's own examples it is a typo:
+#   tests/test_shacl_validation.py allows only the two by-design warnings above.
+# - LambdaFunctionShape warns when a function has no execution role (REQ-044). Every
+#   example function has one, and the same test keeps it that way.
 
 :AWSResourceShape a sh:NodeShape ;
     sh:targetClass :AWSResource ;
@@ -268,16 +276,24 @@
     ] .
 
 # Enumerated values from the service APIs (CertificateDetail.Type, FileSystem.FileSystemType,
-# CollectionDetail.type). sh:pattern rather than sh:in, for the reason given at ActionShape.
+# CollectionDetail.type). AWS has added values to all three since launch, so a value outside the
+# known list is a Warning, not a Violation (REQ-048): a value AWS adds later is reported for
+# review without rejecting the data. Datatype and cardinality stay Violations.
+# sh:pattern rather than sh:in, for the reason given at ActionShape.
 :ACMCertificateShape a sh:NodeShape ;
     sh:targetClass :ACMCertificate ;
     sh:property [
         sh:path :certificateType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(AMAZON_ISSUED|PRIVATE|IMPORTED)$" ;
         sh:severity sh:Violation ;
-        sh:message "An ACM certificate's type must be AMAZON_ISSUED, PRIVATE or IMPORTED." ;
+        sh:message "An ACM certificate has at most one type, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :certificateType ;
+        sh:pattern "^(AMAZON_ISSUED|PRIVATE|IMPORTED)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An ACM certificate's type is not one of the known values (AMAZON_ISSUED, PRIVATE, IMPORTED): a typo, or a value AWS added since." ;
     ] .
 
 :FSxFileSystemShape a sh:NodeShape ;
@@ -286,9 +302,14 @@
         sh:path :fileSystemType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(WINDOWS|LUSTRE|ONTAP|OPENZFS)$" ;
         sh:severity sh:Violation ;
-        sh:message "An FSx file system's type must be WINDOWS, LUSTRE, ONTAP or OPENZFS." ;
+        sh:message "An FSx file system has at most one type, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :fileSystemType ;
+        sh:pattern "^(WINDOWS|LUSTRE|ONTAP|OPENZFS)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An FSx file system's type is not one of the known values (WINDOWS, LUSTRE, ONTAP, OPENZFS): a typo, or a value AWS added since." ;
     ] .
 
 :OpenSearchServerlessCollectionShape a sh:NodeShape ;
@@ -297,12 +318,18 @@
         sh:path :collectionType ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
         sh:severity sh:Violation ;
-        sh:message "An OpenSearch Serverless collection's type must be SEARCH, TIMESERIES or VECTORSEARCH." ;
+        sh:message "An OpenSearch Serverless collection has at most one type, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :collectionType ;
+        sh:pattern "^(SEARCH|TIMESERIES|VECTORSEARCH)$" ;
+        sh:severity sh:Warning ;
+        sh:message "An OpenSearch Serverless collection's type is not one of the known values (SEARCH, TIMESERIES, VECTORSEARCH): a typo, or a value AWS added since." ;
     ] .
 
-# Only certificates of type PRIVATE are issued by AWS Private CA.
+# Only certificates of type PRIVATE are issued by AWS Private CA. This is a fixed rule, not an
+# enumeration that AWS extends, so it stays a Violation (REQ-048).
 :PrivateCAIssuedCertificateShape a sh:NodeShape ;
     sh:targetSubjectsOf :issuedByCertificateAuthority ;
     sh:property [

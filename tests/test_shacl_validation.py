@@ -7,6 +7,7 @@ Complements the OWL open-world reasoning tests: OWL restrictions can never name
 a specific individual as wrong, only "not enough information" — SHACL can.
 """
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -14,10 +15,12 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from rdflib import RDF, BNode, Graph
+from rdflib import RDF, RDFS, BNode, Graph
 from rdflib.namespace import SH
 
 from utils.common import get_ontology_files, get_project_root, load_ontology_graph
+
+AWS_NS = "https://w3id.org/arango-solutions/aws-ontology#"
 
 try:
     from pyshacl import validate
@@ -61,14 +64,90 @@ class TestSHACLValidation(unittest.TestCase):
     def test_no_violations(self):
         """No sh:Violation-severity shape may be broken by current example data.
 
-        Warning-severity shapes (known, tracked data-completeness gaps — see
-        ontology/aws.shapes.ttl header) are deliberately excluded from this gate.
+        Warning-severity results are excluded from this gate; test_only_by_design_warnings
+        checks which ones the examples may produce (see the ontology/aws.shapes.ttl header).
         """
         conforms, _, results_text = self.run_validation()
         self.assertTrue(
             conforms,
             f"SHACL validation reported at least one Violation-severity result:\n{results_text}",
         )
+
+    # The by-design gaps documented in the aws.shapes.ttl header: (node shape, path). A missing
+    # ARN is by design only for the classes the header lists as having no ARN in AWS.
+    BY_DESIGN_WARNINGS = {("AWSResourceShape", "arn"), ("IAMPolicyShape", "hasStatement")}
+    NO_ARN_CLASSES = {
+        "PolicyStatement",
+        "AWSRegion",
+        "AvailabilityZone",
+        "IAMTrustPolicy",
+        "InlinePolicy",
+        "EKSPod",
+        "APIGatewayMethod",
+        "APIGatewayResource",
+        "EventBridgeTarget",
+        "ContainerImage",
+        "Route53RecordSet",
+        "AthenaQueryExecution",
+        "EMRStep",
+        "OpenSearchIndex",
+        "ConfigurationRecorder",
+        "CodePipelineStage",
+        "CognitoIdentityProvider",
+        "CognitoUserPoolClient",
+    }
+
+    def test_only_by_design_warnings(self):
+        """The examples raise no Warning beyond the documented by-design gaps.
+
+        Other Warning shapes (e.g. REQ-048's unknown enumeration values) report possible new AWS
+        values in third-party data; in this repository's own examples they would be typos.
+        """
+        _, results_graph, _ = self.run_validation()
+        unexpected = []
+        for result in results_graph.subjects(SH.resultSeverity, SH.Warning):
+            shape = results_graph.value(result, SH.sourceShape)
+            if isinstance(shape, BNode):
+                shape = self.shapes_graph.value(predicate=SH.property, object=shape) or shape
+            path = results_graph.value(result, SH.resultPath)
+            key = (str(shape).split("#")[-1], str(path).split("#")[-1])
+            focus = results_graph.value(result, SH.focusNode)
+            # Only an absent value is by design; a wrong, malformed or second value is not.
+            missing = (
+                results_graph.value(result, SH.sourceConstraintComponent)
+                == SH.MinCountConstraintComponent
+            )
+            if missing and key == ("AWSResourceShape", "arn"):
+                # Excused only if every asserted ontology type is (a subclass of) a no-ARN class;
+                # types from other vocabularies (prov:, owl:NamedIndividual) are ignored.
+                asserted = [
+                    t for t in self.data_graph.objects(focus, RDF.type) if str(t).startswith(AWS_NS)
+                ]
+                if asserted and all(
+                    {
+                        str(c).split("#")[-1]
+                        for c in self.data_graph.transitive_objects(t, RDFS.subClassOf)
+                    }
+                    & self.NO_ARN_CLASSES
+                    for t in asserted
+                ):
+                    continue
+            elif missing and key in self.BY_DESIGN_WARNINGS:
+                continue
+            unexpected.append((str(focus), *key))
+        self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
+
+    def test_no_arn_classes_match_the_shapes_header(self):
+        """NO_ARN_CLASSES names only classes the aws.shapes.ttl header documents as having no ARN."""
+        text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
+        # Only the no-ARN list, not the note naming classes that DO have ARNs.
+        match = re.search(
+            r"but[\s#]+(PolicyStatement.*?)genuinely[\s#]+have[\s#]+NO[\s#]+ARN", text, re.S
+        )
+        self.assertIsNotNone(match, "aws.shapes.ttl header no longer has the no-ARN class list")
+        documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", match.group(1)))
+        undocumented = sorted(self.NO_ARN_CLASSES - documented)
+        self.assertEqual(undocumented, [], "Classes missing from the aws.shapes.ttl header")
 
     def test_shapes_file_is_valid_turtle(self):
         self.assertIsNotNone(self.shapes_graph)
@@ -210,7 +289,7 @@ class TestSecurityShapesRejectBadData(ShapeCases):
 
 
 class TestMonitorRoundShapesRejectBadData(ShapeCases):
-    """The shapes added with the coverage monitor's 18 classes fire on bad data.
+    """REQ-048: the shapes added with the REQ-046 classes fire on bad data.
 
     The snippets carry no ARNs, so valid cases are checked for Violations only (AWSResourceShape
     reports a missing ARN as a Warning).
@@ -237,7 +316,8 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
         )
         self.assertIn(("Ap", "restrictedToVPC", "Violation", "S3AccessPointShape"), found)
 
-    def test_enumerated_types_use_api_values(self):
+    def test_unknown_enumerated_values_warn_without_rejecting(self):
+        """REQ-048: values outside the known API list are Warnings, since AWS keeps adding values."""
         found = self.results(
             ':Cert a :ACMCertificate ; :certificateType "PUBLIC" . '
             ':Fs a :FSxFileSystem ; :fileSystemType "windows" . '
@@ -245,13 +325,49 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
             ':GoodCert a :ACMCertificate ; :certificateType "IMPORTED"^^xsd:string . '
             ':GoodFs a :FSxFileSystem ; :fileSystemType "OPENZFS" .'
         )
+        self.assertIn(("Cert", "certificateType", "Warning", "ACMCertificateShape"), found)
+        self.assertIn(("Fs", "fileSystemType", "Warning", "FSxFileSystemShape"), found)
+        self.assertIn(
+            ("Coll", "collectionType", "Warning", "OpenSearchServerlessCollectionShape"), found
+        )
+        self.assertFalse([r for r in found if r[2] == "Violation"])
+        self.assertFalse([r for r in found if r[0] in ("GoodCert", "GoodFs") and r[1] != "arn"])
+
+    def test_every_known_enumerated_value_is_accepted(self):
+        values = {
+            ("ACMCertificate", "certificateType"): ["AMAZON_ISSUED", "PRIVATE", "IMPORTED"],
+            ("FSxFileSystem", "fileSystemType"): ["WINDOWS", "LUSTRE", "ONTAP", "OPENZFS"],
+            ("OpenSearchServerlessCollection", "collectionType"): [
+                "SEARCH",
+                "TIMESERIES",
+                "VECTORSEARCH",
+            ],
+        }
+        lines = []
+        for (cls, prop), vals in values.items():
+            for v in vals:
+                lines.append(f':{cls}_{v} a :{cls} ; :{prop} "{v}" .')
+        found = self.results(" ".join(lines))
+        self.assertFalse([r for r in found if r[1] != "arn"])
+
+    def test_enumerated_types_are_single_valued_strings(self):
+        found = self.results(
+            ':Cert a :ACMCertificate ; :certificateType "PRIVATE", "IMPORTED" . '
+            ':Fs a :FSxFileSystem ; :fileSystemType "ONTAP", "LUSTRE" . '
+            ':Coll a :OpenSearchServerlessCollection ; :collectionType "SEARCH", "TIMESERIES" . '
+            ":NumCert a :ACMCertificate ; :certificateType 5 . "
+            ':LangFs a :FSxFileSystem ; :fileSystemType "ONTAP"@en . '
+            ":NumColl a :OpenSearchServerlessCollection ; :collectionType true ."
+        )
+        self.assertIn(("NumCert", "certificateType", "Violation", "ACMCertificateShape"), found)
+        self.assertIn(("LangFs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
+        self.assertIn(
+            ("NumColl", "collectionType", "Violation", "OpenSearchServerlessCollectionShape"), found
+        )
         self.assertIn(("Cert", "certificateType", "Violation", "ACMCertificateShape"), found)
         self.assertIn(("Fs", "fileSystemType", "Violation", "FSxFileSystemShape"), found)
         self.assertIn(
             ("Coll", "collectionType", "Violation", "OpenSearchServerlessCollectionShape"), found
-        )
-        self.assertFalse(
-            [r for r in found if r[2] == "Violation" and r[0] in ("GoodCert", "GoodFs")]
         )
 
     def test_only_private_certificates_come_from_a_private_ca(self):

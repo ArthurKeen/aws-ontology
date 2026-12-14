@@ -1,7 +1,7 @@
 # AWS Object and Relationship Ontology Development - Product Requirements Document
 
-**Document Version:** 2.4
-**Date:** November 2026
+**Document Version:** 2.5
+**Date:** December 2026
 
 > **Requirement identifiers.** Every testable requirement in this document carries a stable
 > `REQ-NNN` identifier, referenced from tests and changelog entries. IDs are never renumbered;
@@ -26,16 +26,22 @@ The ontology primarily covers core and widely used AWS services:
 
 - **Compute:** EC2 (Instances, AMIs, Security Groups, Load Balancers, Auto Scaling Groups), Lambda
 - **Containers:** ECS, EKS, Fargate, ECR
-- **Storage:** S3 (Buckets, Objects), EBS (Volumes, Snapshots), EFS, RDS (Instances, Databases)
+- **Storage:** S3 (Buckets, Objects), EBS (Volumes, Snapshots), EFS, RDS (Instances, Databases); S3
+  access points; Amazon FSx (file systems); AWS Backup (vaults)
 - **Networking:** VPC (Subnets, Route Tables, Internet Gateways, NAT Gateways), Security Groups,
   Network ACLs, CloudFront; Transit Gateway (attachments, route tables); Direct Connect (gateways,
-  connections, virtual interfaces)
-- **DNS:** Amazon Route 53 (hosted zones, record sets, health checks)
-- **Identity & Access Management (IAM):** Users, Roles, Policies, Groups
+  connections, virtual interfaces); Amazon VPC Lattice (services); AWS Global Accelerator
+  (accelerators); AWS Cloud WAN (core networks); Amazon VPC IP Address Manager (IPAM)
+- **DNS:** Amazon Route 53 (hosted zones, record sets, health checks); Route 53 Resolver (endpoints)
+- **Identity & Access Management (IAM):** Users, Roles, Policies, Groups; IAM Access Analyzer
+  (analyzers); IAM Roles Anywhere (trust anchors)
 - **Databases:** DynamoDB, Aurora (as part of RDS), DocumentDB, Redshift; ElastiCache (Redis/
-  Memcached clusters, replication groups)
+  Memcached clusters, replication groups); ElastiCache serverless caches; Amazon Neptune
+  (clusters); Amazon Aurora DSQL (clusters)
 - **Integration:** API Gateway, Step Functions, EventBridge, SNS, SQS
-- **Security:** KMS, Secrets Manager; AWS WAF (web ACLs, rule groups, IP sets)
+- **Security:** KMS, Secrets Manager; AWS WAF (web ACLs, rule groups, IP sets);
+  AWS Certificate Manager (certificates); AWS Private CA (certificate authorities);
+  AWS Network Firewall (firewalls)
 - **Monitoring & Logging:** CloudWatch, CloudTrail; Systems Manager (parameters, documents, patch
   baselines); AWS Config (rules, configuration recorder, conformance packs)
 - **Deployment & CI/CD:** AWS CloudFormation (stacks, StackSets, change sets); AWS CodePipeline
@@ -52,7 +58,8 @@ The ontology primarily covers core and widely used AWS services:
   subscriptions)
 - **Analytics:** AWS Glue (databases, tables, crawlers, jobs); Amazon Athena (workgroups, data
   catalogs, query executions); Amazon Kinesis (streams, Firehose, analytics applications); Amazon
-  EMR (clusters, steps, notebooks); Amazon OpenSearch Service (domains, indexes)
+  EMR (clusters, steps, notebooks); Amazon OpenSearch Service (domains, indexes); Amazon MSK
+  (clusters); Amazon OpenSearch Serverless (collections)
 
 ## 4. Key Entities (Classes)
 
@@ -79,6 +86,7 @@ The ontology primarily covers core and widely used AWS services:
 | REQ-038 | Deployment/security/monitoring/networking classes MUST exist: `WAFWebACL`, `WAFRuleGroup`, `WAFIPSet`, `ConfigRule`, `ConfigurationRecorder`, `ConfigConformancePack`, `CloudFormationStack`, `CloudFormationStackSet`, `CloudFormationChangeSet`, `CodePipelinePipeline`, `CodePipelineStage`, `DirectConnectGateway`, `DirectConnectConnection`, `DirectConnectVirtualInterface` |
 | REQ-039 | Cognito federation classes MUST exist: `CognitoIdentityProvider`, `IAMSAMLProvider`, `IAMOIDCProvider` |
 | REQ-043 | A `Tag` class MUST model AWS resource tags as key-value metadata (`tagKey`, `tagValue`), disjoint with `AWSResource` because tags have no ARN of their own |
+| REQ-046 | Certificate, security, identity, storage, database, analytics and networking classes MUST exist: `ACMCertificate`, `PrivateCertificateAuthority`, `RolesAnywhereTrustAnchor`, `IAMAccessAnalyzer`, `NetworkFirewall`, `BackupVault`, `FSxFileSystem`, `S3AccessPoint`, `NeptuneCluster`, `ElastiCacheServerlessCache`, `AuroraDSQLCluster`, `MSKCluster`, `OpenSearchServerlessCollection`, `Route53ResolverEndpoint`, `VPCLatticeService`, `GlobalAccelerator`, `CloudWANCoreNetwork`, `IPAM`. Each MUST have an example whose ARN has the structure given in the AWS Service Authorization Reference (no region for `GlobalAccelerator`, `CloudWANCoreNetwork` and `IPAM`; the `rds` prefix for `NeptuneCluster`) |
 
 Additional classes may be added as necessary to represent the AWS ecosystem accurately; the
 implemented ontology may exceed this list.
@@ -97,6 +105,7 @@ implemented ontology may exceed this list.
 | REQ-024 | Specific relationships that are semantically special cases of a generic cross-cutting property (REQ-016's exemption list) MUST be declared `rdfs:subPropertyOf` that generic property, so transitive/general-purpose queries over the generic property also match the specific ones |
 | REQ-042 | Security-analysis relationships MUST exist: `hasExecutionRole` relating a resource to the IAM role the resource itself uses to call AWS services (sub-property of `uses`; e.g. a Lambda function's execution role, a Step Functions state machine's role, or an ECS task definition's task role), not a role an AWS service uses only to operate the resource on its behalf, such as the ECS task execution role; `hasTaskExecutionRole` relating an ECS task definition to that task execution role (sub-property of `uses`), so it stays distinguishable from the task's own role; `hasInstanceProfile` relating an EC2 instance to its IAM instance profile (sub-property of `attachedTo`); `hasTag` relating a resource to its tags (REQ-043); `accessLevel` on API actions using AWS's five access levels (List, Read, Write, Permissions management, Tagging); and `isPubliclyAccessible` on resources |
 | REQ-045 | Derived access relationships MUST exist for recording the results of IAM policy evaluation, which are computed facts rather than AWS attributes: `hasEffectiveAccess` from a principal to a resource, with one sub-property per AWS access level (`canList`, `canRead`, `canWrite`, `canManagePermissions`, `canTag`), and a functional boolean `isAdministrator` on IAM users and roles. Data MUST assert `hasEffectiveAccess` alongside each specific access level, so consumers that don't apply RDFS reasoning still find the access |
+| REQ-047 | Relationships for the REQ-046 classes MUST exist, with these domains, ranges and parent properties: `usesCertificate` (`AWSResource` → `ACMCertificate`, sub-property of `uses`: the certificate a resource presents); `issuedByCertificateAuthority` (`ACMCertificate` → `PrivateCertificateAuthority`) and `trustsCertificateAuthority` (`RolesAnywhereTrustAnchor` → `PrivateCertificateAuthority`), sub-properties of `dependsOn`; `accessPointFor` (`S3AccessPoint` → `AWSResource`, sub-property of `dependsOn`: the access point's one data source, a bucket or an FSx volume); `storesVectorsIn` (`BedrockKnowledgeBase` → `AWSResource`, sub-property of `uses`: the knowledge base's vector store); `hasAcceleratorEndpoint` (`GlobalAccelerator` → `AWSResource`, sub-property of `dependsOn`: a load balancer, EC2 instance or Elastic IP the accelerator routes to). Three have no parent, because none is a one-way dependency or usage: `restrictedToVPC` (`S3AccessPoint` → `VPC`: the access point's VPC network origin, distinct from `belongsToVPC` because the access point is not deployed in the VPC); `hasZoneOfTrust` (`IAMAccessAnalyzer` → `AWSResource`: the account or organization the analyzer reports on, not `appliesTo`, which denotes enforcement); `peersWithTransitGateway` (`CloudWANCoreNetwork` → `TransitGateway`: a mutual peering) |
 
 ## 6. Output Format
 
@@ -109,6 +118,7 @@ implemented ontology may exceed this list.
 | REQ-019 | The ontology MUST be published in two synchronized serializations: Turtle, the editing source, and RDF/XML generated from it deterministically, so the committed RDF/XML is byte-identical to the generator's output and changes only where the ontology does. Both MUST be verified semantically identical |
 | REQ-025 | The ontology MUST ship SHACL shapes (`ontology/aws.shapes.ttl`) providing closed-world validation of instance data where OWL's open-world semantics cannot flag a specific individual as non-conforming |
 | REQ-044 | SHACL shapes MUST enforce the AWS limits behind REQ-042 and REQ-043: at most one execution role per Lambda function (warning when none), at most one instance profile per EC2 instance, at most one role per instance profile, at most 50 user-applied tags per resource (system tags, whose keys start with `aws:`, don't count), tag keys of 1-128 and values of 0-256 characters, access levels from the five-level set, and a single boolean `isPubliclyAccessible` |
+| REQ-048 | SHACL shapes MUST enforce the AWS rules behind REQ-046 and REQ-047: exactly one data source and at most one VPC network origin per S3 access point; at most one `certificateType`, `fileSystemType` and `collectionType` value, checked against the values their APIs had when the shapes were written; only PRIVATE certificates issued by a Private CA; at most one zone of trust (an AWS account or organization) and one type per analyzer; at most one direction per Resolver endpoint. Because AWS adds values to these enumerations over time, a `certificateType`, `fileSystemType` or `collectionType` value outside its known list MUST be reported as a warning, never rejected as a violation; `analyzerType` and `resolverEndpointDirection`, whose lists change most often, get no value list. (Fixed rules may still be enforced as violations: REQ-044's five access levels, and that a certificate issued by a Private CA has type PRIVATE, which holds whatever types AWS adds.) Each shape MUST have a test that it fires on bad data |
 | REQ-026 | The ontology MUST align with PROV-O (`AWSResource rdfs:subClassOf prov:Entity`, model-invocation-style events as `prov:Activity`) to support provenance-chain queries, without importing PROV-O's full axiomatization (avoids a network-fetch dependency at load time) |
 | REQ-027 | The ontology MUST provide a SKOS concept scheme grouping the top-level resource categories, as a browsable taxonomy orthogonal to the strict OWL disjoint-class partitioning |
 | REQ-040 | The ontology MUST declare its own provenance on the `owl:Ontology` header (`dcterms:source`, `dcterms:creator`, `dcterms:created`/`modified`) plus a machine-readable `:provenanceMethod` and `:verificationMethod`, distinguishing content authored from domain knowledge and independently verified (this ontology) from content extracted from a document corpus with per-claim citations |
