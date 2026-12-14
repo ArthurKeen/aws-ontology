@@ -20,6 +20,8 @@ from rdflib.namespace import SH
 
 from utils.common import get_ontology_files, get_project_root, load_ontology_graph
 
+AWS_NS = "https://w3id.org/arango-solutions/aws-ontology#"
+
 try:
     from pyshacl import validate
 
@@ -116,8 +118,11 @@ class TestSHACLValidation(unittest.TestCase):
                 == SH.MinCountConstraintComponent
             )
             if missing and key == ("AWSResourceShape", "arn"):
-                # Excused only if every asserted type is (a subclass of) a no-ARN class.
-                asserted = list(self.data_graph.objects(focus, RDF.type))
+                # Excused only if every asserted ontology type is (a subclass of) a no-ARN class;
+                # types from other vocabularies (prov:, owl:NamedIndividual) are ignored.
+                asserted = [
+                    t for t in self.data_graph.objects(focus, RDF.type) if str(t).startswith(AWS_NS)
+                ]
                 if asserted and all(
                     {
                         str(c).split("#")[-1]
@@ -137,7 +142,7 @@ class TestSHACLValidation(unittest.TestCase):
         text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
         # Only the no-ARN list, not the note naming classes that DO have ARNs.
         match = re.search(
-            r"but\s+(?:#\s+)?(PolicyStatement.*?)genuinely\s+have\s+NO\s+ARN", text, re.S
+            r"but[\s#]+(PolicyStatement.*?)genuinely[\s#]+have[\s#]+NO[\s#]+ARN", text, re.S
         )
         self.assertIsNotNone(match, "aws.shapes.ttl header no longer has the no-ARN class list")
         documented = set(re.findall(r"[A-Z][A-Za-z0-9]+", match.group(1)))
