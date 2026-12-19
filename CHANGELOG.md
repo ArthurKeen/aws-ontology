@@ -47,8 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     core network peers with the main Transit Gateway, and the accelerator routes to the load
     balancer's Elastic IP. Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS
     defines them.
-- **PRD v2.7**: new REQ-049. Every example ARN has the format AWS documents for its resource type,
-  child ARNs extend their parent's, and the no-ARN list in the shapes header matches the tests.
+- **PRD v2.7**: new REQ-049. Every example ARN has the format AWS documents for its resource type.
+  Where AWS nests a child under its parent's ARN (API Gateway, CodePipeline stages), the child
+  extends its linked parent's ARN, and an EventBridge rule names its bus. The no-ARN list in the
+  shapes header matches the tests.
   The ARN tests from #32 and #34 now cite it.
 - **PRD v2.6**: §3 Scope names VPC endpoints. `VPCEndpoint` has been modelled all along, but
   §3 didn't name it, so the coverage monitor kept proposing it as new (#33).
