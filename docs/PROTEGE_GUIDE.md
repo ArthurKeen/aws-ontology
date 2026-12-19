@@ -2,7 +2,7 @@
 
 ## 🎯 Overview
 
-This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,465 triples** across **181 classes** and **305 properties**.
+This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,564 triples** across **188 classes** and **318 properties**.
 
 ## 🚀 Getting Started
 
@@ -20,22 +20,24 @@ open ontology/aws.owl
 
 ## 📊 What You'll Find
 
-### Class Hierarchy (181 Classes)
+### Class Hierarchy (188 Classes)
 - **Base Resources**: `ComputeResource`, `StorageResource`, `NetworkingResource`, `IntegrationResource`, `DeploymentResource`
 - **Container Services**: `ECSCluster`, `EKSCluster`, `FargateService`, `ECRRepository`
 - **API & Integration**: `APIGateway`, `StepFunction`, `EventBridge`, `SNSTopic`, `SQSQueue`
 - **Enhanced IAM**: `IAMUser`, `IAMRole`, `IAMPolicy` with subtypes
-- **Deployment & CI/CD**: `CloudFormationStack`, `CloudFormationStackSet`, `CodePipelinePipeline`
+- **Deployment & CI/CD**: `CloudFormationStack`, `CloudFormationStackSet`, `CodePipelinePipeline`, `CodeBuildProject`
+- **Analytics & BI**: `AthenaWorkGroup`, `GlueTable`, `KinesisStream`, `QuickSightDataSet`, `QuickSightDashboard`
 
-### Object Properties (153 Properties)
+### Object Properties (181 Properties)
 - **Container Relationships**: `runsOnCluster`, `hasTaskDefinition`, `usesContainerImage`
 - **API Relationships**: `hasStage`, `triggersStepFunction`, `publishesToTopic`
 - **Temporal Relationships**: `createdBefore`, `replacedBy`, `migratedFrom`, `succeeds`
 - **Cost Relationships**: `incursChargeFor`, `optimizedBy`, `allocatesCostTo`
 - **Compliance Relationships**: `compliesWith`, `auditedBy`, `controlledBy`
-- **Deployment Relationships**: `provisionsResource`, `deploysStack`, `evaluatesComplianceOf`
+- **Deployment Relationships**: `provisionsResource`, `deploysStack`, `evaluatesComplianceOf`, `usesBuildProject`
+- **Analytics Relationships**: `usesDataSource`, `usesDataSet`, `connectsToDataStore`
 
-### Data Properties (119 Properties)
+### Data Properties (137 Properties)
 - **Temporal**: `lastModifiedDate`, `deprecatedDate`, `retentionPeriodDays`
 - **Cost**: `monthlyCostUSD`, `costCenter`, `billingMode`, `budgetAllocated`
 - **Compliance**: `complianceStatus`, `dataClassification`, `encryptionRequired`
@@ -136,10 +138,10 @@ SELECT ?property WHERE {
 ## 📈 Ontology Metrics Validation
 
 Your ontology should show:
-- **Total Triples**: 2,465
-- **Classes**: 181
-- **Object Properties**: 174
-- **Data Properties**: 131
+- **Total Triples**: 2,564
+- **Classes**: 188
+- **Object Properties**: 181
+- **Data Properties**: 137
 
 ## 🔍 Troubleshooting
 

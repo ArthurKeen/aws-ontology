@@ -44,12 +44,14 @@
 #       and a few multi-statement/trust documents are intentionally left as
 #       free text only, to avoid fabricating AWS's policy content.
 # - sh:Warning is also used for enumeration values outside a known list (REQ-048):
-#   certificateType, fileSystemType and collectionType. In third-party data such a
+#   certificateType, fileSystemType and collectionType, and the same way for
+#   buildStatus, reportGroupType and dataSetImportMode. In third-party data such a
 #   value may be one AWS added after the list was written, so it is reported, not
 #   rejected. In this repository's own examples it is a typo:
 #   tests/test_shacl_validation.py allows only the two by-design warnings above.
-# - LambdaFunctionShape warns when a function has no execution role (REQ-044). Every
-#   example function has one, and the same test keeps it that way.
+# - LambdaFunctionShape warns when a function has no execution role (REQ-044), and
+#   CodeBuildProjectShape when a project has no service role (CreateProject requires
+#   one). Every example function and project has one, and the same test keeps it so.
 
 :AWSResourceShape a sh:NodeShape ;
     sh:targetClass :AWSResource ;
@@ -377,4 +379,129 @@
         sh:maxCount 1 ;
         sh:severity sh:Violation ;
         sh:message "A Resolver endpoint has at most one direction." ;
+    ] .
+
+# AWS CodeBuild. Limits from the CodeBuild API reference: CreateProject requires one
+# serviceRole and takes one vpcConfig; a build ID is the project name plus an ID, so a
+# build belongs to exactly one project. ProjectEnvironment type and computeType get no
+# value list: AWS adds to them often (as with analyzerType, REQ-048).
+:CodeBuildProjectShape a sh:NodeShape ;
+    sh:targetClass :CodeBuildProject ;
+    sh:property [
+        sh:path :hasExecutionRole ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild project has one service role." ;
+    ] ;
+    sh:property [
+        sh:path :hasExecutionRole ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "A CodeBuild project has no service role; CreateProject requires one." ;
+    ] ;
+    sh:property [
+        sh:path :belongsToVPC ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild project has at most one VPC configuration." ;
+    ] ;
+    sh:property [
+        sh:path :buildEnvironmentType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild project has at most one environment type, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :buildComputeType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild project has at most one compute type, given as a plain string." ;
+    ] .
+
+:CodeBuildBuildShape a sh:NodeShape ;
+    sh:targetClass :CodeBuildBuild ;
+    sh:property [
+        sh:path :buildOf ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild build is a run of exactly one project." ;
+    ] ;
+    sh:property [
+        sh:path :buildStatus ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild build has at most one status, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :buildStatus ;
+        sh:pattern "^(SUCCEEDED|FAILED|FAULT|TIMED_OUT|IN_PROGRESS|STOPPED)$" ;
+        sh:severity sh:Warning ;
+        sh:message "A CodeBuild build's status is not one of the known values (SUCCEEDED, FAILED, FAULT, TIMED_OUT, IN_PROGRESS, STOPPED): a typo, or a value AWS added since." ;
+    ] .
+
+:CodeBuildReportGroupShape a sh:NodeShape ;
+    sh:targetClass :CodeBuildReportGroup ;
+    sh:property [
+        sh:path :reportGroupType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A CodeBuild report group has at most one type, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :reportGroupType ;
+        sh:pattern "^(TEST|CODE_COVERAGE)$" ;
+        sh:severity sh:Warning ;
+        sh:message "A CodeBuild report group's type is not one of the known values (TEST, CODE_COVERAGE): a typo, or a value AWS added since." ;
+    ] .
+
+# Amazon QuickSight. Limits from the QuickSight API reference: a dashboard links at most 5
+# analyses (LinkEntities), an analysis uses at most 100 datasets (DataSetArns). DataSource
+# Type gets no value list: it has dozens of values and AWS adds connectors often.
+:QuickSightDataSourceShape a sh:NodeShape ;
+    sh:targetClass :QuickSightDataSource ;
+    sh:property [
+        sh:path :dataSourceType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A QuickSight data source has at most one type, given as a plain string." ;
+    ] .
+
+:QuickSightDataSetShape a sh:NodeShape ;
+    sh:targetClass :QuickSightDataSet ;
+    sh:property [
+        sh:path :dataSetImportMode ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation ;
+        sh:message "A QuickSight dataset has at most one import mode, given as a plain string." ;
+    ] ;
+    sh:property [
+        sh:path :dataSetImportMode ;
+        sh:pattern "^(SPICE|DIRECT_QUERY)$" ;
+        sh:severity sh:Warning ;
+        sh:message "A QuickSight dataset's import mode is not one of the known values (SPICE, DIRECT_QUERY): a typo, or a value AWS added since." ;
+    ] .
+
+:QuickSightAnalysisShape a sh:NodeShape ;
+    sh:targetClass :QuickSightAnalysis ;
+    sh:property [
+        sh:path :usesDataSet ;
+        sh:maxCount 100 ;
+        sh:severity sh:Violation ;
+        sh:message "A QuickSight analysis uses at most 100 datasets." ;
+    ] .
+
+:QuickSightDashboardShape a sh:NodeShape ;
+    sh:targetClass :QuickSightDashboard ;
+    sh:property [
+        sh:path :linkedToAnalysis ;
+        sh:maxCount 5 ;
+        sh:severity sh:Violation ;
+        sh:message "A QuickSight dashboard links at most 5 analyses." ;
     ] .

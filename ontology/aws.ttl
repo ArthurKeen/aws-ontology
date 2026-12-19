@@ -2959,6 +2959,129 @@
     rdfs:domain :Route53ResolverEndpoint ;
     rdfs:range xsd:string .
 
+### AWS CodeBuild
+
+:CodeBuildProject a owl:Class ;
+    rdfs:label "CodeBuild Project" ;
+    rdfs:comment "An AWS CodeBuild project: the source, build environment, service role and optional VPC configuration used to run builds" ;
+    rdfs:subClassOf :DeploymentResource .
+
+:CodeBuildBuild a owl:Class ;
+    rdfs:label "CodeBuild Build" ;
+    rdfs:comment "A single run of a CodeBuild project. Its ID is the project name, a colon, and a unique identifier" ;
+    rdfs:subClassOf :DeploymentResource .
+
+:CodeBuildReportGroup a owl:Class ;
+    rdfs:label "CodeBuild Report Group" ;
+    rdfs:comment "A CodeBuild report group, which collects the test or code coverage reports that builds produce" ;
+    rdfs:subClassOf :DeploymentResource .
+
+:usesBuildProject a owl:ObjectProperty ;
+    rdfs:label "uses build project" ;
+    rdfs:comment "Relates a CodePipeline stage to a CodeBuild project that one of its actions runs" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :CodePipelineStage ;
+    rdfs:range :CodeBuildProject .
+
+:buildOf a owl:ObjectProperty ;
+    rdfs:label "build of" ;
+    rdfs:comment "Relates a CodeBuild build to the project it is a run of" ;
+    rdfs:subPropertyOf :dependsOn ;
+    rdfs:domain :CodeBuildBuild ;
+    rdfs:range :CodeBuildProject .
+
+:exportsReportsTo a owl:ObjectProperty ;
+    rdfs:label "exports reports to" ;
+    rdfs:comment "Relates a CodeBuild project to a report group its builds send test or code coverage reports to" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :CodeBuildProject ;
+    rdfs:range :CodeBuildReportGroup .
+
+:buildEnvironmentType a owl:DatatypeProperty ;
+    rdfs:label "build environment type" ;
+    rdfs:comment "The type of a CodeBuild project's build environment, as the API's ProjectEnvironment type (e.g. LINUX_CONTAINER, ARM_CONTAINER, LINUX_LAMBDA_CONTAINER)" ;
+    rdfs:domain :CodeBuildProject ;
+    rdfs:range xsd:string .
+
+:buildComputeType a owl:DatatypeProperty ;
+    rdfs:label "build compute type" ;
+    rdfs:comment "The compute size of a CodeBuild project's build environment, as the API's ProjectEnvironment computeType (e.g. BUILD_GENERAL1_SMALL, BUILD_LAMBDA_1GB)" ;
+    rdfs:domain :CodeBuildProject ;
+    rdfs:range xsd:string .
+
+:buildStatus a owl:DatatypeProperty ;
+    rdfs:label "build status" ;
+    rdfs:comment "The status of a CodeBuild build: SUCCEEDED, FAILED, FAULT, TIMED_OUT, IN_PROGRESS or STOPPED" ;
+    rdfs:domain :CodeBuildBuild ;
+    rdfs:range xsd:string .
+
+:reportGroupType a owl:DatatypeProperty ;
+    rdfs:label "report group type" ;
+    rdfs:comment "What a CodeBuild report group collects: TEST or CODE_COVERAGE" ;
+    rdfs:domain :CodeBuildReportGroup ;
+    rdfs:range xsd:string .
+
+### Amazon QuickSight
+
+:QuickSightDataSource a owl:Class ;
+    rdfs:label "QuickSight Data Source" ;
+    rdfs:comment "An Amazon QuickSight data source: a connection to a data store such as an Athena workgroup, a Redshift cluster or S3" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:QuickSightDataSet a owl:Class ;
+    rdfs:label "QuickSight Data Set" ;
+    rdfs:comment "An Amazon QuickSight dataset: data prepared from one or more data sources, either imported into SPICE or queried directly" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:QuickSightAnalysis a owl:Class ;
+    rdfs:label "QuickSight Analysis" ;
+    rdfs:comment "An Amazon QuickSight analysis: the editable workspace where visuals are built from datasets" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:QuickSightDashboard a owl:Class ;
+    rdfs:label "QuickSight Dashboard" ;
+    rdfs:comment "An Amazon QuickSight dashboard: a published, read-only view shared with readers" ;
+    rdfs:subClassOf :AnalyticsResource .
+
+:connectsToDataStore a owl:ObjectProperty ;
+    rdfs:label "connects to data store" ;
+    rdfs:comment "Relates a QuickSight data source to the AWS resource it reads from (an Athena workgroup, a Redshift cluster, an S3 bucket, ...)" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :QuickSightDataSource ;
+    rdfs:range :AWSResource .
+
+:usesDataSource a owl:ObjectProperty ;
+    rdfs:label "uses data source" ;
+    rdfs:comment "Relates a QuickSight dataset to a data source it draws data from" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :QuickSightDataSet ;
+    rdfs:range :QuickSightDataSource .
+
+:usesDataSet a owl:ObjectProperty ;
+    rdfs:label "uses data set" ;
+    rdfs:comment "Relates a QuickSight analysis or dashboard to a dataset its visuals use (an analysis lists them as DataSetArns)" ;
+    rdfs:subPropertyOf :uses ;
+    rdfs:domain :AnalyticsResource ;
+    rdfs:range :QuickSightDataSet .
+
+:linkedToAnalysis a owl:ObjectProperty ;
+    rdfs:label "linked to analysis" ;
+    rdfs:comment "Relates a QuickSight dashboard to an analysis linked to it (the dashboard's LinkEntities, at most 5)" ;
+    rdfs:domain :QuickSightDashboard ;
+    rdfs:range :QuickSightAnalysis .
+
+:dataSetImportMode a owl:DatatypeProperty ;
+    rdfs:label "data set import mode" ;
+    rdfs:comment "Whether a QuickSight dataset is imported into SPICE (SPICE) or queried from its source each time (DIRECT_QUERY)" ;
+    rdfs:domain :QuickSightDataSet ;
+    rdfs:range xsd:string .
+
+:dataSourceType a owl:DatatypeProperty ;
+    rdfs:label "data source type" ;
+    rdfs:comment "The kind of store a QuickSight data source connects to, as the API's DataSource Type (e.g. ATHENA, REDSHIFT, S3)" ;
+    rdfs:domain :QuickSightDataSource ;
+    rdfs:range xsd:string .
+
 # Identity attachments, resource tags and exposure (security analysis)
 :hasExecutionRole a owl:ObjectProperty ;
     rdfs:label "has execution role" ;

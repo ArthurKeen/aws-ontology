@@ -1389,7 +1389,7 @@
 :ReleasePipeline rdf:type :CodePipelinePipeline ;
     rdfs:label "Web Tier Release Pipeline" ;
     :arn "arn:aws:codepipeline:us-east-1:123456789012:web-tier-release" ;
-    :hasPipelineStage :DeployStage ;
+    :hasPipelineStage :BuildStage, :DeployStage ;
     :environment "production" .
 
 :DeployStage rdf:type :CodePipelineStage ;
@@ -1397,6 +1397,69 @@
     :arn "arn:aws:codepipeline:us-east-1:123456789012:web-tier-release/Deploy" ;
     :stageOrder "3"^^xsd:integer ;
     :deploysStack :WebTierStack ;
+    :environment "production" .
+
+# Examples for AWS CodeBuild (the release pipeline's Build stage runs the project)
+:BuildStage rdf:type :CodePipelineStage ;
+    rdfs:label "Build Stage" ;
+    :arn "arn:aws:codepipeline:us-east-1:123456789012:web-tier-release/Build" ;
+    :stageOrder "2"^^xsd:integer ;
+    :usesBuildProject :WebTierBuildProject ;
+    :environment "production" .
+
+:CodeBuildServiceRole rdf:type :IAMRole ;
+    rdfs:label "CodeBuild Service Role" ;
+    :arn "arn:aws:iam::123456789012:role/CodeBuildServiceRole" .
+
+:WebTierBuildProject rdf:type :CodeBuildProject ;
+    rdfs:label "Web Tier Build Project" ;
+    :arn "arn:aws:codebuild:us-east-1:123456789012:project/web-tier-build" ;
+    :hasExecutionRole :CodeBuildServiceRole ;
+    :belongsToVPC :ProductionVPC ;
+    :exportsReportsTo :WebTierTestReports ;
+    :buildEnvironmentType "LINUX_CONTAINER" ;
+    :buildComputeType "BUILD_GENERAL1_SMALL" ;
+    :environment "production" .
+
+:WebTierTestReports rdf:type :CodeBuildReportGroup ;
+    rdfs:label "Web Tier Test Reports" ;
+    :arn "arn:aws:codebuild:us-east-1:123456789012:report-group/web-tier-test-reports" ;
+    :reportGroupType "TEST" ;
+    :environment "production" .
+
+:WebTierBuild42 rdf:type :CodeBuildBuild ;
+    rdfs:label "Web Tier Build 42" ;
+    :arn "arn:aws:codebuild:us-east-1:123456789012:build/web-tier-build:a1b2c3d4-1111-2222-3333-example00042" ;
+    :buildOf :WebTierBuildProject ;
+    :buildStatus "SUCCEEDED" ;
+    :environment "production" .
+
+# Examples for Amazon QuickSight (a dashboard over the clickstream data, read through Athena)
+:ClickstreamAthenaSource rdf:type :QuickSightDataSource ;
+    rdfs:label "Clickstream Athena Source" ;
+    :arn "arn:aws:quicksight:us-east-1:123456789012:datasource/clickstream-athena" ;
+    :dataSourceType "ATHENA" ;
+    :connectsToDataStore :AdHocQueriesWorkGroup ;
+    :environment "production" .
+
+:ClickstreamEventsDataSet rdf:type :QuickSightDataSet ;
+    rdfs:label "Clickstream Events Data Set" ;
+    :arn "arn:aws:quicksight:us-east-1:123456789012:dataset/clickstream-events" ;
+    :dataSetImportMode "SPICE" ;
+    :usesDataSource :ClickstreamAthenaSource ;
+    :environment "production" .
+
+:ClickstreamAnalysis rdf:type :QuickSightAnalysis ;
+    rdfs:label "Clickstream Analysis" ;
+    :arn "arn:aws:quicksight:us-east-1:123456789012:analysis/clickstream-analysis" ;
+    :usesDataSet :ClickstreamEventsDataSet ;
+    :environment "production" .
+
+:ClickstreamDashboard rdf:type :QuickSightDashboard ;
+    rdfs:label "Clickstream Dashboard" ;
+    :arn "arn:aws:quicksight:us-east-1:123456789012:dashboard/clickstream-dashboard" ;
+    :usesDataSet :ClickstreamEventsDataSet ;
+    :linkedToAnalysis :ClickstreamAnalysis ;
     :environment "production" .
 
 # Examples for AWS Direct Connect (attaches into the existing MainTransitGateway)

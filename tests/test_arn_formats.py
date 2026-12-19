@@ -256,6 +256,11 @@ ARN_FORMATS = {
     "ConfigurationRecorder": (
         "arn:${Partition}:config:${Region}:${Account}:configuration-recorder/${RecorderName}/${RecorderId}",
     ),
+    "CodeBuildProject": ("arn:${Partition}:codebuild:${Region}:${Account}:project/${ProjectName}",),
+    "CodeBuildBuild": ("arn:${Partition}:codebuild:${Region}:${Account}:build/${BuildId}",),
+    "CodeBuildReportGroup": (
+        "arn:${Partition}:codebuild:${Region}:${Account}:report-group/${ReportGroupName}",
+    ),
     "SSMDocument": ("arn:${Partition}:ssm:${Region}:${Account}:document/${DocumentName}",),
     "SSMParameter": (
         "arn:${Partition}:ssm:${Region}:${Account}:parameter/${ParameterNameWithoutLeadingSlash}",
@@ -284,6 +289,18 @@ ARN_FORMATS = {
     "OpenSearchDomain": ("arn:${Partition}:es:${Region}:${Account}:domain/${DomainName}",),
     "OpenSearchServerlessCollection": (
         "arn:${Partition}:aoss:${Region}:${Account}:collection/${CollectionId}",
+    ),
+    "QuickSightDataSource": (
+        "arn:${Partition}:quicksight:${Region}:${Account}:datasource/${ResourceId}",
+    ),
+    "QuickSightDataSet": (
+        "arn:${Partition}:quicksight:${Region}:${Account}:dataset/${ResourceId}",
+    ),
+    "QuickSightAnalysis": (
+        "arn:${Partition}:quicksight:${Region}:${Account}:analysis/${ResourceId}",
+    ),
+    "QuickSightDashboard": (
+        "arn:${Partition}:quicksight:${Region}:${Account}:dashboard/${ResourceId}",
     ),
     "MSKCluster": ("arn:${Partition}:kafka:${Region}:${Account}:cluster/${ClusterName}/${Uuid}",),
     # AI
@@ -334,6 +351,9 @@ PLACEHOLDERS = {
 # model IDs (anthropic.claude-3-sonnet-20240229-v1:0) and identity pool IDs (<region>:<GUID>).
 CLASS_PLACEHOLDERS = {
     ("FoundationModel", "ResourceId"): r"[^/]+",
+    # A CodeBuild build ID is the project name, ":", and an ID, as in the AWS CLI reference's
+    # `codebuild batch-get-builds` example (codebuild-demo-project:a1b2c3d4-...).
+    ("CodeBuildBuild", "BuildId"): r"[^/:]+:[^/:]+",
     ("CognitoIdentityPool", "IdentityPoolId"): r"[a-z]{2}(?:-[a-z]+)+-\d:[0-9a-f-]+",
 }
 

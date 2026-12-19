@@ -277,6 +277,48 @@ class TestOntologyQuality(BaseOntologyTest):
                 parents = set(self.graph.objects(prop, RDFS.subPropertyOf))
                 self.assertEqual(parents, {self.aws[parent]} if parent else set())
 
+    # CodeBuild and QuickSight round: each class's category, and each relationship's (domain, range,
+    # parent property or None).
+    BUILD_AND_BI_CLASSES = {
+        "CodeBuildProject": "DeploymentResource",
+        "CodeBuildBuild": "DeploymentResource",
+        "CodeBuildReportGroup": "DeploymentResource",
+        "QuickSightDataSource": "AnalyticsResource",
+        "QuickSightDataSet": "AnalyticsResource",
+        "QuickSightAnalysis": "AnalyticsResource",
+        "QuickSightDashboard": "AnalyticsResource",
+    }
+    BUILD_AND_BI_PROPERTIES = {
+        "usesBuildProject": ("CodePipelineStage", "CodeBuildProject", "uses"),
+        "buildOf": ("CodeBuildBuild", "CodeBuildProject", "dependsOn"),
+        "exportsReportsTo": ("CodeBuildProject", "CodeBuildReportGroup", "uses"),
+        "connectsToDataStore": ("QuickSightDataSource", "AWSResource", "uses"),
+        "usesDataSource": ("QuickSightDataSet", "QuickSightDataSource", "uses"),
+        "usesDataSet": ("AnalyticsResource", "QuickSightDataSet", "uses"),
+        "linkedToAnalysis": ("QuickSightDashboard", "QuickSightAnalysis", None),
+    }
+
+    def test_build_and_bi_classes(self):
+        """CodeBuild and QuickSight classes sit directly under their category."""
+        for name, category in self.BUILD_AND_BI_CLASSES.items():
+            with self.subTest(cls=name):
+                cls = self.aws[name]
+                self.assertIn((cls, RDF.type, OWL.Class), self.graph)
+                self.assertEqual(
+                    set(self.graph.objects(cls, RDFS.subClassOf)), {self.aws[category]}
+                )
+
+    def test_build_and_bi_relationships(self):
+        """CodeBuild and QuickSight relationships have the stated domain, range and parent."""
+        for name, (domain, range_, parent) in self.BUILD_AND_BI_PROPERTIES.items():
+            with self.subTest(prop=name):
+                prop = self.aws[name]
+                self.assertIn((prop, RDF.type, OWL.ObjectProperty), self.graph)
+                self.assertEqual(set(self.graph.objects(prop, RDFS.domain)), {self.aws[domain]})
+                self.assertEqual(set(self.graph.objects(prop, RDFS.range)), {self.aws[range_]})
+                parents = set(self.graph.objects(prop, RDFS.subPropertyOf))
+                self.assertEqual(parents, {self.aws[parent]} if parent else set())
+
     def test_required_aws_classes(self):
         """Test that all required AWS classes from PRD are present."""
         required_classes = [

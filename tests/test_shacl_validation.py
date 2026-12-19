@@ -418,3 +418,117 @@ class TestMonitorRoundShapesRejectBadData(ShapeCases):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestCodeBuildQuickSightShapesRejectBadData(ShapeCases):
+    """The CodeBuild and QuickSight shapes fire on bad data and accept good data.
+
+    The snippets carry no ARNs, so valid cases are checked for Violations only (AWSResourceShape
+    reports a missing ARN as a Warning).
+    """
+
+    def violations(self, found, node):
+        return [r for r in found if r[0] == node and r[2] == "Violation"]
+
+    def test_project_has_one_service_role_and_at_most_one_vpc(self):
+        found = self.results(
+            ":Two a :CodeBuildProject ; :hasExecutionRole :R1, :R2 . "
+            ":None a :CodeBuildProject . "
+            ":Vpcs a :CodeBuildProject ; :hasExecutionRole :R1 ; :belongsToVPC :V1, :V2 . "
+            ":Good a :CodeBuildProject ; :hasExecutionRole :R1 ; :belongsToVPC :V1 . "
+            ":R1 a :IAMRole . :R2 a :IAMRole . :V1 a :VPC . :V2 a :VPC ."
+        )
+        self.assertIn(("Two", "hasExecutionRole", "Violation", "CodeBuildProjectShape"), found)
+        self.assertIn(("None", "hasExecutionRole", "Warning", "CodeBuildProjectShape"), found)
+        self.assertIn(("Vpcs", "belongsToVPC", "Violation", "CodeBuildProjectShape"), found)
+        self.assertFalse([r for r in found if r[0] == "Good" and r[3] == "CodeBuildProjectShape"])
+
+    def test_project_environment_and_compute_types_are_single_strings(self):
+        found = self.results(
+            ':Env a :CodeBuildProject ; :buildEnvironmentType "LINUX_CONTAINER", "ARM_CONTAINER" . '
+            ":Compute a :CodeBuildProject ; :buildComputeType 2 . "
+            # No value list: a type AWS adds later is accepted silently.
+            ':New a :CodeBuildProject ; :buildEnvironmentType "SOME_NEW_TYPE" .'
+        )
+        self.assertIn(("Env", "buildEnvironmentType", "Violation", "CodeBuildProjectShape"), found)
+        self.assertIn(("Compute", "buildComputeType", "Violation", "CodeBuildProjectShape"), found)
+        self.assertFalse([r for r in found if r[0] == "New" and r[1] == "buildEnvironmentType"])
+
+    def test_build_is_a_run_of_exactly_one_project(self):
+        found = self.results(
+            ":Orphan a :CodeBuildBuild . "
+            ":Both a :CodeBuildBuild ; :buildOf :P1, :P2 . "
+            ":Good a :CodeBuildBuild ; :buildOf :P1 . "
+            ":P1 a :CodeBuildProject . :P2 a :CodeBuildProject ."
+        )
+        self.assertIn(("Orphan", "buildOf", "Violation", "CodeBuildBuildShape"), found)
+        self.assertIn(("Both", "buildOf", "Violation", "CodeBuildBuildShape"), found)
+        self.assertFalse(self.violations(found, "Good"))
+
+    def test_unknown_enumerated_values_warn_without_rejecting(self):
+        found = self.results(
+            ':B a :CodeBuildBuild ; :buildOf :P ; :buildStatus "SUCCESS" . :P a :CodeBuildProject . '
+            ':G a :CodeBuildReportGroup ; :reportGroupType "COVERAGE" . '
+            ':D a :QuickSightDataSet ; :dataSetImportMode "spice" .'
+        )
+        self.assertIn(("B", "buildStatus", "Warning", "CodeBuildBuildShape"), found)
+        self.assertIn(("G", "reportGroupType", "Warning", "CodeBuildReportGroupShape"), found)
+        self.assertIn(("D", "dataSetImportMode", "Warning", "QuickSightDataSetShape"), found)
+        for node in ("B", "G", "D"):
+            self.assertFalse(self.violations(found, node))
+
+    def test_every_known_enumerated_value_is_accepted(self):
+        known = {
+            ("CodeBuildBuild", "buildStatus"): [
+                "SUCCEEDED",
+                "FAILED",
+                "FAULT",
+                "TIMED_OUT",
+                "IN_PROGRESS",
+                "STOPPED",
+            ],
+            ("CodeBuildReportGroup", "reportGroupType"): ["TEST", "CODE_COVERAGE"],
+            ("QuickSightDataSet", "dataSetImportMode"): ["SPICE", "DIRECT_QUERY"],
+        }
+        for (cls, prop), values in known.items():
+            for value in values:
+                with self.subTest(prop=prop, value=value):
+                    found = self.results(
+                        f':X a :{cls} ; :{prop} "{value}" ; :buildOf :P . :P a :CodeBuildProject .'
+                        if cls == "CodeBuildBuild"
+                        else f':X a :{cls} ; :{prop} "{value}" .'
+                    )
+                    self.assertFalse([r for r in found if r[0] == "X" and r[1] == prop])
+
+    def test_enumerated_and_typed_values_are_single_strings(self):
+        found = self.results(
+            ':B a :CodeBuildBuild ; :buildOf :P ; :buildStatus "FAILED", "STOPPED" . '
+            ":P a :CodeBuildProject . "
+            ':G a :CodeBuildReportGroup ; :reportGroupType "TEST", "CODE_COVERAGE" . '
+            ":D a :QuickSightDataSet ; :dataSetImportMode true . "
+            ':S a :QuickSightDataSource ; :dataSourceType "ATHENA", "S3" .'
+        )
+        self.assertIn(("B", "buildStatus", "Violation", "CodeBuildBuildShape"), found)
+        self.assertIn(("G", "reportGroupType", "Violation", "CodeBuildReportGroupShape"), found)
+        self.assertIn(("D", "dataSetImportMode", "Violation", "QuickSightDataSetShape"), found)
+        self.assertIn(("S", "dataSourceType", "Violation", "QuickSightDataSourceShape"), found)
+
+    def test_dashboard_links_at_most_five_analyses(self):
+        def dashboard(name, n):
+            links = ", ".join(f":{name}A{i}" for i in range(n))
+            types = " ".join(f":{name}A{i} a :QuickSightAnalysis ." for i in range(n))
+            return f":{name} a :QuickSightDashboard ; :linkedToAnalysis {links} . {types} "
+
+        found = self.results(dashboard("Six", 6) + dashboard("Five", 5))
+        self.assertIn(("Six", "linkedToAnalysis", "Violation", "QuickSightDashboardShape"), found)
+        self.assertFalse(self.violations(found, "Five"))
+
+    def test_analysis_uses_at_most_100_datasets(self):
+        def analysis(name, n):
+            sets = ", ".join(f":{name}D{i}" for i in range(n))
+            types = " ".join(f":{name}D{i} a :QuickSightDataSet ." for i in range(n))
+            return f":{name} a :QuickSightAnalysis ; :usesDataSet {sets} . {types} "
+
+        found = self.results(analysis("Over", 101) + analysis("Max", 100))
+        self.assertIn(("Over", "usesDataSet", "Violation", "QuickSightAnalysisShape"), found)
+        self.assertFalse(self.violations(found, "Max"))

@@ -9,9 +9,9 @@ A comprehensive semantic ontology for Amazon Web Services (AWS) resources and th
 
 The AWS Ontology is a semantic web resource that:
 
-- **Models 181 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
-- **Defines 174 object properties and 131 datatype properties**, including temporal, cost, and compliance relationships
-- **Ships 233 example instances** with sanitized, realistic AWS configurations
+- **Models 188 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
+- **Defines 181 object properties and 137 datatype properties**, including temporal, cost, and compliance relationships
+- **Ships 242 example instances** with sanitized, realistic AWS configurations
 - **Is published in two synchronized serializations** (Turtle and RDF/XML), verified triple-for-triple identical
 - **Includes semantic constraints** (cardinality restrictions, disjoint categories, inverse and sub-properties) and SHACL shapes for closed-world validation of instance data
 - **Is verified in CI** by the HermiT OWL 2 DL reasoner (ontology + examples are consistent), SHACL validation, and a test suite
@@ -20,11 +20,11 @@ The AWS Ontology is a semantic web resource that:
 
 | Metric | Count |
 |--------|-------|
-| **Total Triples** | 2,465 |
-| **Classes** | 181 |
-| **Object Properties** | 174 |
-| **Datatype Properties** | 131 |
-| **Example Instances** | 233 |
+| **Total Triples** | 2,564 |
+| **Classes** | 188 |
+| **Object Properties** | 181 |
+| **Datatype Properties** | 137 |
+| **Example Instances** | 242 |
 
 ## Namespace and Versioning
 
@@ -265,8 +265,8 @@ open ontology/aws.owl
 ```
 
 **Key Protégé Features:**
-- **Class Hierarchy**: Browse 181 AWS resource classes
-- **Object Properties**: Explore 174 relationship types
+- **Class Hierarchy**: Browse 188 AWS resource classes
+- **Object Properties**: Explore 181 relationship types
 - **Reasoning**: Validate with HermiT reasoner
 - **OntoGraf**: Visualize relationships graphically
 - **SPARQL**: Test queries from our examples
