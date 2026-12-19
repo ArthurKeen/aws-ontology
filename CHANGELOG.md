@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     core network peers with the main Transit Gateway, and the accelerator routes to the load
     balancer's Elastic IP. Global Accelerator, Cloud WAN and IPAM ARNs have no region, as AWS
     defines them.
+- **PRD v2.6**: §3 Scope names VPC endpoints. `VPCEndpoint` has been modelled all along, but
+  §3 didn't name it, so the coverage monitor kept proposing it as new (#33).
 - **PRD v2.5**: §3 Scope lists the 18 services above, so the coverage monitor, which reads its
   "already covered" list from §3, stops proposing them. New REQ-046 (the classes, with example
   ARNs following the Service Authorization Reference), REQ-047 (their relationships) and REQ-048
