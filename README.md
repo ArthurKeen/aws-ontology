@@ -11,7 +11,7 @@ The AWS Ontology is a semantic web resource that:
 
 - **Models 181 AWS resource classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, and deployment
 - **Defines 174 object properties and 131 datatype properties**, including temporal, cost, and compliance relationships
-- **Ships 232 example instances** with sanitized, realistic AWS configurations
+- **Ships 233 example instances** with sanitized, realistic AWS configurations
 - **Is published in two synchronized serializations** (Turtle and RDF/XML), verified triple-for-triple identical
 - **Includes semantic constraints** (cardinality restrictions, disjoint categories, inverse and sub-properties) and SHACL shapes for closed-world validation of instance data
 - **Is verified in CI** by the HermiT OWL 2 DL reasoner (ontology + examples are consistent), SHACL validation, and a test suite
@@ -24,7 +24,7 @@ The AWS Ontology is a semantic web resource that:
 | **Classes** | 181 |
 | **Object Properties** | 174 |
 | **Datatype Properties** | 131 |
-| **Example Instances** | 232 |
+| **Example Instances** | 233 |
 
 ## Namespace and Versioning
 

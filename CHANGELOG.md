@@ -143,6 +143,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   were verified to have no ARN, which was wrong. The other no-ARN classes those notes call
   verified (such as `AthenaQueryExecution`, `EMRStep` and `OpenSearchIndex`) have not been
   rechecked against the reference.
+- **Every example ARN checked against AWS's documentation.** The examples' 178 ARNs were
+  compared, resource type by resource type, with the Service Authorization Reference. Where
+  the reference doesn't list an object, they were compared with the service's API reference.
+  Fixes:
+  - `LogsDocumentCluster` (DocumentDB): `arn:aws:rds:…:cluster:logs-cluster`. There is no `docdb`
+    service prefix; DocumentDB clusters use the RDS namespace.
+  - `JaneDoeSSOUser`: Identity Store user ARNs have no account segment
+    (`arn:aws:identitystore:::user/…`).
+  - The Auto Scaling group and the ECS container instance had the text `uuid` where an ID
+    belongs.
+  - The three EventBridge rules belong to the custom bus `production-event-bus`, so their ARNs
+    are now `rule/production-event-bus/<name>`. The bus's `eventBusName` now matches its ARN.
+  - Three examples had ARNs that AWS doesn't give them. An Identity Center account
+    assignment, a Bedrock knowledge-base data source and a single model invocation have no ARN
+    in the reference or in their API. Their classes join the no-ARN list. The data source had
+    been carrying its S3 bucket's ARN; the bucket is now its own example, `ProductDocsBucket`,
+    which the data source `:uses`.
+
+  Each of the 17 no-ARN classes was checked against both references. SNS subscriptions,
+  GuardDuty findings and Security Hub standards subscriptions aren't reference resource types,
+  but their APIs return ARNs, so they keep them. New tests:
+  - `tests/test_arn_formats.py` holds each class's documented ARN template and fails on any
+    example ARN that doesn't match, or whose class has no template.
+  - Another test checks that a rule's ARN names its event bus.
+
+  SHACL warnings go from 41 to 44, all three from the newly listed no-ARN classes.
 - **REQ-016: every property now has a domain and a range** (generic and inverse properties
   excepted). Added domains to `belongsToRegion`, `belongsToVPC`, `publishesToTopic`,
   `sendsToQueue`, `triggersStepFunction`, `usesContainerImage` (`AWSResource`) and `runsPod`

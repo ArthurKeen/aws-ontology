@@ -15,24 +15,24 @@
 #   individual (verified by tests/test_shacl_validation.py) and are enforced in CI.
 # - sh:Warning is used where non-conformance is EXPECTED BY DESIGN, not a backlog
 #   to close (drift alerts aws-ontology_REQ-018-arn-completeness and
-#   ...-policy-statement-coverage were closed on that basis; rechecking the
-#   no-ARN list below is tracked as /prd-sync observation
-#   aws-ontology_20261213_120000_3):
-#     * :arn — most AWSResource subclasses have a real AWS ARN and were backfilled,
-#       but PolicyStatement, AWSRegion, AvailabilityZone, IAMTrustPolicy,
+#   ...-policy-statement-coverage were closed on that basis):
+#     * :arn — most AWSResource subclasses have a real AWS ARN, but
+#       PolicyStatement, AWSRegion, AvailabilityZone, IAMTrustPolicy,
 #       InlinePolicy, EKSPod, EventBridgeTarget, ContainerImage, Route53RecordSet,
 #       AthenaQueryExecution, EMRStep, OpenSearchIndex, CognitoIdentityProvider,
-#       and CognitoUserPoolClient (an app client is
-#       addressed by its client ID within the user pool) are treated as having NO ARN in
-#       real AWS (they're sub-objects addressed by name/ID within their parent, or
-#       locations, not independently ARNed resources) — inventing
-#       one would misrepresent AWS's actual structure. The list was first written
-#       without checking each class against AWS's Service Authorization Reference,
-#       and it was wrong for four classes: on 2026-12-13 that reference showed ARNs for
-#       APIGatewayMethod, APIGatewayResource, CodePipelineStage and
-#       ConfigurationRecorder, which were removed from the list and given ARNs in
-#       the examples. The classes still listed have not been rechecked one by one
-#       against that reference. (Note:
+#       CognitoUserPoolClient, AccountAssignment, BedrockDataSource and
+#       ModelInvocation are treated as having NO ARN in real AWS. They are
+#       sub-objects addressed by name or ID within a parent, policy documents,
+#       locations, or single API calls, not independently ARNed resources, and
+#       inventing an ARN would misrepresent AWS. Checked class by class on
+#       2026-12-19: the Service Authorization Reference defines no resource type
+#       for any of them, and none of their API data types has an ARN field of
+#       its own. The list was first written without that check and was wrong
+#       for APIGatewayMethod, APIGatewayResource, CodePipelineStage and
+#       ConfigurationRecorder (corrected 2026-12-13). Absence from the reference
+#       alone is not enough: SNS subscriptions, GuardDuty findings and Security
+#       Hub standards subscriptions are not reference resource types, but their
+#       APIs return an ARN for them, so they keep one. (Note:
 #       IAMSAMLProvider/IAMOIDCProvider — the OTHER kind of Cognito-adjacent
 #       federation provider, attached directly to an identity pool — DO have
 #       real ARNs as IAM resources; only the user-pool-scoped kind lacks one.)

@@ -553,26 +553,26 @@
 :ProductionEventBridge rdf:type :EventBridge ;
     rdfs:label "Production Event Bus" ;
     :arn "arn:aws:events:us-east-1:123456789012:event-bus/production-event-bus" ;
-    :eventBusName "production-events" ;
+    :eventBusName "production-event-bus" ;
     :hasRule :OrderCreatedRule, :UserRegistrationRule, :ScheduledReportsRule .
 
 :OrderCreatedRule rdf:type :EventBridgeRule ;
     rdfs:label "Order Created Rule" ;
-    :arn "arn:aws:events:us-east-1:123456789012:rule/OrderCreatedRule" ;
+    :arn "arn:aws:events:us-east-1:123456789012:rule/production-event-bus/OrderCreatedRule" ;
     :ruleOf :ProductionEventBridge ;
     :eventPattern "{\"source\":[\"ecommerce.orders\"],\"detail-type\":[\"Order Created\"]}" ;
     :hasTarget :OrderNotificationTarget, :OrderAnalyticsTarget .
 
 :UserRegistrationRule rdf:type :EventBridgeRule ;
     rdfs:label "User Registration Rule" ;
-    :arn "arn:aws:events:us-east-1:123456789012:rule/UserRegistrationRule" ;
+    :arn "arn:aws:events:us-east-1:123456789012:rule/production-event-bus/UserRegistrationRule" ;
     :ruleOf :ProductionEventBridge ;
     :eventPattern "{\"source\":[\"ecommerce.users\"],\"detail-type\":[\"User Registered\"]}" ;
     :hasTarget :WelcomeEmailTarget .
 
 :ScheduledReportsRule rdf:type :EventBridgeRule ;
     rdfs:label "Scheduled Reports Rule" ;
-    :arn "arn:aws:events:us-east-1:123456789012:rule/ScheduledReportsRule" ;
+    :arn "arn:aws:events:us-east-1:123456789012:rule/production-event-bus/ScheduledReportsRule" ;
     :ruleOf :ProductionEventBridge ;
     :scheduleExpression "cron(0 9 * * ? *)" ;
     :hasTarget :DailyReportTarget .
@@ -707,7 +707,7 @@
 # Examples for Missing Compute Services
 :WebTierAutoScalingGroup rdf:type :AutoScalingGroup ;
     rdfs:label "Web Tier Auto Scaling Group" ;
-    :arn "arn:aws:autoscaling:us-east-1:123456789012:autoScalingGroup:uuid:autoScalingGroupName/web-tier-asg" ;
+    :arn "arn:aws:autoscaling:us-east-1:123456789012:autoScalingGroup:0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0:autoScalingGroupName/web-tier-asg" ;
     :desiredCount "3"^^xsd:integer ;
     :minInstances "2"^^xsd:integer ;
     :maxInstances "10"^^xsd:integer ;
@@ -717,7 +717,7 @@
 
 :ContainerInstance1 rdf:type :ECSContainerInstance ;
     rdfs:label "ECS Container Instance 1" ;
-    :arn "arn:aws:ecs:us-east-1:123456789012:container-instance/production-cluster/uuid" ;
+    :arn "arn:aws:ecs:us-east-1:123456789012:container-instance/production-cluster/0c1a2b3c4d5e6f708192a3b4c5d6e7f8" ;
     :instanceType "m5.large" ;
     :runsOnCluster :ProductionECSCluster ;
     :environment "production" .
@@ -761,7 +761,7 @@
 
 :LogsDocumentCluster rdf:type :DocumentDBCluster ;
     rdfs:label "Application Logs Document Cluster" ;
-    :arn "arn:aws:docdb:us-east-1:123456789012:cluster:logs-cluster" ;
+    :arn "arn:aws:rds:us-east-1:123456789012:cluster:logs-cluster" ;
     :engine "docdb"^^xsd:string ;
     :engineVersion "4.0.0"^^xsd:string ;
     :encrypted "true"^^xsd:boolean ;
@@ -882,6 +882,11 @@
 
 :ProductDocsDataSource rdf:type :BedrockDataSource ;
     rdfs:label "Product Docs Data Source" ;
+    :uses :ProductDocsBucket ;
+    :environment "production" .
+
+:ProductDocsBucket rdf:type :S3Bucket ;
+    rdfs:label "Product Docs Bucket" ;
     :arn "arn:aws:s3:::product-docs-bucket" ;
     :environment "production" .
 
@@ -907,7 +912,6 @@
 
 :SupportAgentInvocation001 rdf:type :ModelInvocation ;
     rdfs:label "Support Agent Invocation 001" ;
-    :arn "arn:aws:bedrock:us-east-1:123456789012:model-invocation/INV1234567890" ;
     :invocationOf :ClaudeFoundationModel ;
     :environment "production" .
 
@@ -926,12 +930,11 @@
 
 :JaneDoeSSOUser rdf:type :IdentityCenterUser ;
     rdfs:label "Jane Doe (SSO User)" ;
-    :arn "arn:aws:identitystore::123456789012:user/1234567890abcdef" ;
+    :arn "arn:aws:identitystore:::user/1234567890abcdef" ;
     :environment "production" .
 
 :AdminAssignmentToProdAccount rdf:type :AccountAssignment ;
     rdfs:label "Admin Assignment to Production Account" ;
-    :arn "arn:aws:sso:::account-assignment/ssoins-1234567890abcdef/AdminPermissionSet/123456789012" ;
     :assignsPermissionSet :AdminPermissionSet ;
     :assignsPrincipal :JaneDoeSSOUser ;
     :assignsToAccount :ProductionAccount ;

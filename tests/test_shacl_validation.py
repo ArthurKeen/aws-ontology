@@ -91,6 +91,9 @@ class TestSHACLValidation(unittest.TestCase):
         "OpenSearchIndex",
         "CognitoIdentityProvider",
         "CognitoUserPoolClient",
+        "AccountAssignment",
+        "BedrockDataSource",
+        "ModelInvocation",
     }
 
     def test_only_by_design_warnings(self):
