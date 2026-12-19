@@ -57,6 +57,8 @@ ARN_FORMATS = {
     ),
     "ServiceControlPolicy": (
         "arn:${Partition}:organizations::${Account}:policy/o-${OrganizationId}/${PolicyType}/p-${PolicyId}",
+        # The SAR's awspolicy row: AWS-managed policies such as FullAWSAccess.
+        "arn:${Partition}:organizations::aws:policy/${PolicyType}/p-${PolicyId}",
     ),
     "ControlTowerLandingZone": (
         "arn:${Partition}:controltower:${Region}:${Account}:landingzone/${LandingZoneId}",
@@ -192,6 +194,7 @@ ARN_FORMATS = {
     "NeptuneCluster": (_RDS_CLUSTER,),
     "RDSSnapshot": (
         "arn:${Partition}:rds:${Region}:${Account}:cluster-snapshot:${ClusterSnapshotName}",
+        "arn:${Partition}:rds:${Region}:${Account}:snapshot:${SnapshotName}",
     ),
     "RedshiftCluster": ("arn:${Partition}:redshift:${Region}:${Account}:cluster:${ClusterName}",),
     "ElastiCacheCluster": (
@@ -320,6 +323,11 @@ PLACEHOLDERS = {
     "ParameterNameWithoutLeadingSlash": r"[^:]+",
     "SecretId": r"[^:]+",
     "OidcProviderName": r"[^:]+",
+    # Names whose API pattern allows "/" (but not ":"): KMS CreateAlias AliasName, ECR
+    # CreateRepository repositoryName, and EventBridge partner event bus names.
+    "Alias": r"[^:]+",
+    "RepositoryName": r"[^:]+",
+    "EventBusName": r"[^:]+",
 }
 
 # Placeholders whose shape depends on the class, because the ID itself contains ":": foundation
