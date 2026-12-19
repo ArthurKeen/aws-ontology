@@ -1,6 +1,6 @@
 # AWS Object and Relationship Ontology Development - Product Requirements Document
 
-**Document Version:** 2.5
+**Document Version:** 2.6
 **Date:** December 2026
 
 > **Requirement identifiers.** Every testable requirement in this document carries a stable
@@ -28,10 +28,11 @@ The ontology primarily covers core and widely used AWS services:
 - **Containers:** ECS, EKS, Fargate, ECR
 - **Storage:** S3 (Buckets, Objects), EBS (Volumes, Snapshots), EFS, RDS (Instances, Databases); S3
   access points; Amazon FSx (file systems); AWS Backup (vaults)
-- **Networking:** VPC (Subnets, Route Tables, Internet Gateways, NAT Gateways), Security Groups,
-  Network ACLs, CloudFront; Transit Gateway (attachments, route tables); Direct Connect (gateways,
-  connections, virtual interfaces); Amazon VPC Lattice (services); AWS Global Accelerator
-  (accelerators); AWS Cloud WAN (core networks); Amazon VPC IP Address Manager (IPAM)
+- **Networking:** VPC (Subnets, Route Tables, Internet Gateways, NAT Gateways, VPC endpoints),
+  Security Groups, Network ACLs, CloudFront; Transit Gateway (attachments, route tables);
+  Direct Connect (gateways, connections, virtual interfaces); Amazon VPC Lattice (services);
+  AWS Global Accelerator (accelerators); AWS Cloud WAN (core networks);
+  Amazon VPC IP Address Manager (IPAM)
 - **DNS:** Amazon Route 53 (hosted zones, record sets, health checks); Route 53 Resolver (endpoints)
 - **Identity & Access Management (IAM):** Users, Roles, Policies, Groups; IAM Access Analyzer
   (analyzers); IAM Roles Anywhere (trust anchors)
