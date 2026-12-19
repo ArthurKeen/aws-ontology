@@ -302,8 +302,7 @@ ARN_FORMATS = {
     ),
 }
 
-# Placeholders with a known shape; any other placeholder is one path segment, or the rest of
-# the ARN when it comes last.
+# Placeholders with a known shape. Any other placeholder is exactly one segment: no "/" or ":".
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 PLACEHOLDERS = {
     "Partition": "aws",
@@ -312,20 +311,34 @@ PLACEHOLDERS = {
     "GroupId": _UUID,
     "ContainerInstanceId": r"[0-9a-f]{32}",
     "Scope": r"(?:regional|global)",
+    # Names AWS documents as paths, which may contain "/".
+    "RoleNameWithPath": r"[^:]+",
+    "UserNameWithPath": r"[^:]+",
+    "GroupNameWithPath": r"[^:]+",
+    "PolicyNameWithPath": r"[^:]+",
+    "InstanceProfileNameWithPath": r"[^:]+",
+    "ParameterNameWithoutLeadingSlash": r"[^:]+",
+    "SecretId": r"[^:]+",
+    "OidcProviderName": r"[^:]+",
+}
+
+# Placeholders whose shape depends on the class, because the ID itself contains ":": foundation
+# model IDs (anthropic.claude-3-sonnet-20240229-v1:0) and identity pool IDs (<region>:<GUID>).
+CLASS_PLACEHOLDERS = {
+    ("FoundationModel", "ResourceId"): r"[^/]+",
+    ("CognitoIdentityPool", "IdentityPoolId"): r"[a-z]{2}(?:-[a-z]+)+-\d:[0-9a-f-]+",
 }
 
 
-def template_regex(template):
+def template_regex(template, cls=None):
     """Compile a documented ARN template into a regex that must match the whole ARN."""
     parts = re.split(r"\$\{(\w+)\}", template)
     pattern = ""
     for i, part in enumerate(parts):
         if i % 2 == 0:
             pattern += re.escape(part)
-        elif part in PLACEHOLDERS:
-            pattern += PLACEHOLDERS[part]
         else:
-            pattern += ".+" if i == len(parts) - 2 and not parts[-1] else r"[^/:]+"
+            pattern += CLASS_PLACEHOLDERS.get((cls, part), PLACEHOLDERS.get(part, r"[^/:]+"))
     return re.compile(pattern)
 
 
@@ -337,7 +350,7 @@ class TestArnFormats(BaseOntologyTest):
 
     def test_every_example_arn_has_its_documented_format(self):
         """Each example ARN matches a documented template for one of its classes."""
-        compiled = {c: [template_regex(t) for t in ts] for c, ts in ARN_FORMATS.items()}
+        compiled = {c: [template_regex(t, c) for t in ts] for c, ts in ARN_FORMATS.items()}
         for node, arn in self.examples.subject_objects(self.aws["arn"]):
             with self.subTest(node=str(node)):
                 types = {

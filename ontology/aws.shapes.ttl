@@ -23,7 +23,9 @@
 #       CognitoUserPoolClient, AccountAssignment, BedrockDataSource and
 #       ModelInvocation are treated as having NO ARN in real AWS. They are
 #       sub-objects addressed by name or ID within a parent, policy documents,
-#       locations, or single API calls, not independently ARNed resources, and
+#       locations, or single synchronous API calls (ModelInvocation is an agent's
+#       synchronous call; Bedrock's asynchronous invocations, async-invoke/...,
+#       and batch jobs do have ARNs), not independently ARNed resources, and
 #       inventing an ARN would misrepresent AWS. Checked class by class on
 #       2026-12-19: the Service Authorization Reference defines no resource type
 #       for any of them, and none of their API data types has an ARN field of

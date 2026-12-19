@@ -1784,7 +1784,7 @@
 
 :ModelInvocation a owl:Class ;
     rdfs:label "Model Invocation" ;
-    rdfs:comment "A single invocation of a foundation model by a Bedrock agent" ;
+    rdfs:comment "A single synchronous invocation of a foundation model by a Bedrock agent. Asynchronous invocations (StartAsyncInvoke) and batch model invocation jobs have their own ARNs and are not modelled by this class." ;
     rdfs:subClassOf :AIResource,
         prov:Activity .
 

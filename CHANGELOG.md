@@ -156,8 +156,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The three EventBridge rules belong to the custom bus `production-event-bus`, so their ARNs
     are now `rule/production-event-bus/<name>`. The bus's `eventBusName` now matches its ARN.
   - Three examples had ARNs that AWS doesn't give them. An Identity Center account
-    assignment, a Bedrock knowledge-base data source and a single model invocation have no ARN
-    in the reference or in their API. Their classes join the no-ARN list. The data source had
+    assignment, a Bedrock knowledge-base data source and an agent's synchronous model
+    invocation have no ARN in the reference or in their API. (Bedrock's asynchronous
+    invocations and batch jobs do have ARNs; `ModelInvocation`'s comment now says it covers
+    only the synchronous kind.) Their classes join the no-ARN list. The data source had
     been carrying its S3 bucket's ARN; the bucket is now its own example, `ProductDocsBucket`,
     which the data source `:uses`.
 
