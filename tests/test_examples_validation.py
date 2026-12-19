@@ -325,6 +325,19 @@ class TestExamplesValidation(BaseOntologyTest):
                 self.assertIsNotNone(name, f"{stage} has no stageName")
                 self.assertTrue(str(arn).endswith("/stages/" + str(name)), str(arn))
 
+    def test_event_bus_rule_arns_name_their_bus(self):
+        """A rule on a custom event bus has an ARN of the form rule/<eventBusName>/<rule>."""
+        pairs = set(self.examples.subject_objects(self.aws["hasRule"]))
+        self.assertTrue(pairs, "No examples linked by hasRule; nothing to check")
+        for bus, rule in pairs:
+            with self.subTest(rule=str(rule)):
+                bus_arn = self.examples.value(bus, self.aws["arn"])
+                name = self.examples.value(bus, self.aws["eventBusName"])
+                rule_arn = self.examples.value(rule, self.aws["arn"])
+                self.assertIsNotNone(name, f"{bus} has no eventBusName")
+                self.assertTrue(str(bus_arn).endswith(f":event-bus/{name}"), str(bus_arn))
+                self.assertIn(f":rule/{name}/", str(rule_arn))
+
     def test_example_arns_are_unique(self):
         """No two example resources share an ARN."""
         owners = {}
