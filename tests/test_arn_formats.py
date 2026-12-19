@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every example ARN has the format AWS documents for its resource type.
+"""REQ-049: every example ARN has the format AWS documents for its resource type.
 
 ARN_FORMATS maps each class to the ARN template(s) copied from AWS documentation, read on
 2026-12-19. Most come verbatim from the Service Authorization Reference (SAR,
@@ -357,7 +357,7 @@ class TestArnFormats(BaseOntologyTest):
         self.examples = self.load_examples_graph()
 
     def test_every_example_arn_has_its_documented_format(self):
-        """Each example ARN matches a documented template for one of its classes."""
+        """REQ-049: each example ARN matches a documented template for one of its classes."""
         compiled = {c: [template_regex(t, c) for t in ts] for c, ts in ARN_FORMATS.items()}
         for node, arn in self.examples.subject_objects(self.aws["arn"]):
             with self.subTest(node=str(node)):

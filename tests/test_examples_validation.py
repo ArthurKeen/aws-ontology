@@ -275,11 +275,11 @@ class TestExamplesValidation(BaseOntologyTest):
     }
 
     def test_corrected_classes_have_examples_with_documented_arns(self):
-        """API Gateway resources and methods, pipeline stages and Config recorders have ARNs."""
+        """REQ-049: API Gateway resources and methods, pipeline stages and Config recorders have ARNs."""
         self.assert_examples_have_documented_arns(self.CORRECTED_ARNS)
 
     def test_child_arns_extend_their_parents(self):
-        """A child's ARN extends its parent's: API method, resource and stage; pipeline stage."""
+        """REQ-049: a child's ARN extends its parent's (API method, resource, stage; pipeline stage)."""
         # (child-to-parent property, parent-to-child property, separator)
         links = [
             ("methodOf", "hasMethod", "/methods/"),
@@ -302,7 +302,7 @@ class TestExamplesValidation(BaseOntologyTest):
                     )
 
     def test_api_method_arns_name_their_http_verb(self):
-        """An API Gateway method's ARN ends in the method's own HTTP verb."""
+        """REQ-049: an API Gateway method's ARN ends in the method's own HTTP verb."""
         methods = set(self.examples.subjects(RDF.type, self.aws["APIGatewayMethod"]))
         self.assertTrue(methods, "No APIGatewayMethod examples; nothing to check")
         for method in methods:
@@ -314,7 +314,7 @@ class TestExamplesValidation(BaseOntologyTest):
                 self.assertTrue(str(arn).endswith("/methods/" + str(verb)), str(arn))
 
     def test_api_stage_arns_name_their_stage(self):
-        """An API Gateway stage's ARN ends in the stage's own name."""
+        """REQ-049: an API Gateway stage's ARN ends in the stage's own name."""
         stages = set(self.examples.subjects(RDF.type, self.aws["APIGatewayStage"]))
         self.assertTrue(stages, "No APIGatewayStage examples; nothing to check")
         for stage in stages:
@@ -326,7 +326,7 @@ class TestExamplesValidation(BaseOntologyTest):
                 self.assertTrue(str(arn).endswith("/stages/" + str(name)), str(arn))
 
     def test_event_bus_rule_arns_name_their_bus(self):
-        """A rule on a custom event bus has an ARN of the form rule/<eventBusName>/<rule>."""
+        """REQ-049: a rule on a custom event bus has an ARN rule/<eventBusName>/<rule>."""
         pairs = set(self.examples.subject_objects(self.aws["hasRule"]))
         self.assertTrue(pairs, "No examples linked by hasRule; nothing to check")
         for bus, rule in pairs:
@@ -339,7 +339,7 @@ class TestExamplesValidation(BaseOntologyTest):
                 self.assertIn(f":rule/{name}/", str(rule_arn))
 
     def test_example_arns_are_unique(self):
-        """No two example resources share an ARN."""
+        """REQ-049: no two example resources share an ARN."""
         owners = {}
         for subject, arn in self.examples.subject_objects(self.aws["arn"]):
             owners.setdefault(str(arn), set()).add(str(subject))

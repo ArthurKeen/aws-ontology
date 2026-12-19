@@ -137,7 +137,7 @@ class TestSHACLValidation(unittest.TestCase):
         self.assertEqual(unexpected, [], "Unexpected SHACL warnings in the examples")
 
     def test_no_arn_classes_match_the_shapes_header(self):
-        """NO_ARN_CLASSES and the aws.shapes.ttl header's no-ARN list name the same classes."""
+        """REQ-049: NO_ARN_CLASSES and the shapes header's no-ARN list name the same classes."""
         text = (get_project_root() / "ontology" / "aws.shapes.ttl").read_text()
         # Only the no-ARN list, not the note naming classes that DO have ARNs.
         match = re.search(
