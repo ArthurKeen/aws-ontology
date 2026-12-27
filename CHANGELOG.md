@@ -141,6 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   has an ID but no ARN. The PROV-O terms in use are declared in the ontology, which still doesn't
   import PROV-O. Counts, without those 9 PROV-O terms: 213 classes, 196 object properties, 153
   datatype properties, 2,890 triples, 285 examples.
+- **PRD v2.12**: new REQ-060 (access findings and evaluations, with examples from two tools and one
+  whose access has ended) and REQ-061 (their SHACL rules). The tests from #48 cite them.
 - **PRD v2.11**: new REQ-058 (the `Principal` classes, with an example of each kind without an
   ARN) and REQ-059 (their SHACL rules). REQ-045 now names `Principal` and `AWSResource` as the
   two ends of `hasEffectiveAccess`. The tests from #46 cite them.

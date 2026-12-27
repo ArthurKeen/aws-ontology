@@ -786,7 +786,7 @@ class TestPrincipalShapesRejectBadData(ShapeCases):
 
 
 class TestAccessFindingShapesRejectBadData(ShapeCases):
-    """The shapes for the provenance of derived access fire on bad data and accept good data."""
+    """REQ-061: the shapes for the provenance of derived access fire on bad data and accept good data."""
 
     PREFIXES = (
         ShapeCases.PREFIXES

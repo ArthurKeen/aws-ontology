@@ -444,7 +444,7 @@ class TestExamplesValidation(BaseOntologyTest):
                     self.assertIn(identifier, providers)
 
     def test_access_findings_give_the_provenance_of_recorded_access(self):
-        """Findings say which tool found the access and when, and tell current access from ended.
+        """REQ-060: findings say which tool found the access and when, and tell current access from ended.
 
         From direct access alone, a consumer can't: this asks the examples what issue #15 asks.
         """
@@ -492,7 +492,7 @@ class TestExamplesValidation(BaseOntologyTest):
         return {tuple(str(value).split("#")[-1] for value in row) for row in rows}
 
     def test_documented_provenance_queries(self):
-        """The provenance queries in the docs tell explained, unexplained and stale access apart."""
+        """REQ-060: the provenance queries in the docs tell explained, unexplained and stale access apart."""
         aws = self.aws
         who = self.documented_query("Who Can Access What, and Which Tool Said So")
         self.assertIn(
@@ -511,7 +511,7 @@ class TestExamplesValidation(BaseOntologyTest):
         self.assertEqual(self.documented_query(title) - unexplained, {(role, "canWrite", bucket)})
 
     def test_ended_access_came_from_a_policy_that_is_no_longer_attached(self):
-        """Current findings rest on attached policies; the ended one's policy has been detached."""
+        """REQ-060: current findings rest on attached policies; the ended one's policy has been detached."""
         aws, prov = self.aws, Namespace("http://www.w3.org/ns/prov#")
         checked = set()
         for finding, policy in self.examples.subject_objects(prov.wasDerivedFrom):
