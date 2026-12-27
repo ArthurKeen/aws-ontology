@@ -422,6 +422,18 @@ class TestOntologyQuality(BaseOntologyTest):
         )
         self.assertEqual(set(self.graph.objects(identifier, RDFS.range)), {XSD.string})
 
+    def test_administrator_flag_applies_to_any_iam_identity(self):
+        """REQ-045: a group can grant administrator access to its members.
+
+        With IAMEntity as the domain, a reasoner would conclude that a flagged group is a user or role.
+        """
+        flag = self.aws["isAdministrator"]
+        self.assertEqual(set(self.graph.objects(flag, RDFS.domain)), {self.aws["IAMIdentity"]})
+        for name in ("IAMUser", "IAMGroup", "IAMRole"):
+            with self.subTest(identity=name):
+                self.assertTrue(self._is_subclass_of(self.aws[name], self.aws["IAMIdentity"]))
+        self.assertFalse(self._is_subclass_of(self.aws["IAMGroup"], self.aws["IAMEntity"]))
+
     def test_access_provenance_terms(self):
         """REQ-060: an access finding (PROV-O entity) and the evaluation that generated it (activity).
 

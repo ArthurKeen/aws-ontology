@@ -141,6 +141,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   has an ID but no ARN. The PROV-O terms in use are declared in the ontology, which still doesn't
   import PROV-O. Counts, without those 9 PROV-O terms: 213 classes, 196 object properties, 153
   datatype properties, 2,890 triples, 285 examples.
+- **Checks on derived access** (#16): `EffectiveAccessShape` requires the object of
+  `hasEffectiveAccess` and the `can*` properties to be an AWS resource that the data describes.
+  Before, access to a mistyped or missing resource passed validation. Data with such access now
+  gets a violation.
+- **The ArangoDB import adds missing `hasEffectiveAccess` edges** (#16):
+  `tools/import_to_arangodb.py` adds one beside every `canRead`, `canWrite` or other specific access
+  level, so an AQL traversal finds access that was recorded only at that level. Code that calls
+  ArangoRDF directly can use its `add_effective_access` function.
 - **PRD v2.12**: new REQ-060 (access findings and evaluations, with examples from two tools and one
   whose access has ended) and REQ-061 (their SHACL rules). The tests from #48 cite them.
 - **PRD v2.11**: new REQ-058 (the `Principal` classes, with an example of each kind without an
@@ -228,6 +236,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   new `WebApplicationTaskRole`. PRD v2.4 adds it to REQ-042.
 
 ### Changed
+- `isAdministrator` now applies to any IAM identity (`IAMIdentity`), not only users and roles
+  (`IAMEntity`), because administrator access is often granted through a group (#16). Before, a
+  reasoner inferred that a flagged group was a user or role. Existing data stays valid.
 - Each new ontology coverage proposal PR carries forward the proposal files of earlier open
   proposal PRs and then closes them (deleting their branches), so only one proposal is open and no
   unreviewed finding is lost. Only the monitor's own PRs are touched (labelled

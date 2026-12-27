@@ -785,6 +785,47 @@ class TestPrincipalShapesRejectBadData(ShapeCases):
                     self.assertEqual([r for r in found if r[0] == f"N{i}"], expected)
 
 
+class TestEffectiveAccessShapeRejectsBadData(ShapeCases):
+    """REQ-045: effective access goes to an AWS resource that the data describes."""
+
+    ACCESS = (
+        "hasEffectiveAccess",
+        "canList",
+        "canRead",
+        "canWrite",
+        "canManagePermissions",
+        "canTag",
+    )
+
+    def test_shape_covers_every_access_property(self):
+        """A new access level must be added to the shape, both as a target and in its path."""
+        shape = URIRef(AWS_NS + "EffectiveAccessShape")
+        parent = URIRef(AWS_NS + "hasEffectiveAccess")
+        declared = set(self.ontology_graph.transitive_subjects(RDFS.subPropertyOf, parent))
+        self.assertEqual({URIRef(AWS_NS + name) for name in self.ACCESS}, declared)
+        self.assertEqual(set(self.shapes_graph.objects(shape, SH.targetSubjectsOf)), declared)
+        path = self.shapes_graph.value(self.shapes_graph.value(shape, SH.property), SH.path)
+        members = self.shapes_graph.value(path, SH.alternativePath)
+        self.assertEqual(set(self.shapes_graph.items(members)), declared)
+
+    def test_object_must_be_a_described_resource(self):
+        turtle = ":Bucket a :S3Bucket . :Run a :AccessEvaluation . "
+        turtle += ':Public a :PublicPrincipal ; :principalIdentifier "*" . '
+        bad = {"Untyped": ":Missing", "NotResource": ":Run", "Principal": ":Public", "Text": '"b"'}
+        for prop in self.ACCESS:
+            turtle += f":Good_{prop} a :IAMRole ; :{prop} :Bucket . "
+            for case, value in bad.items():
+                turtle += f":{case}_{prop} a :IAMRole ; :{prop} {value} . "
+        # A principal with a good and a bad resource, and one that isn't an IAM identity.
+        turtle += ":Mixed a :IAMRole ; :hasEffectiveAccess :Bucket, :Missing ; :canRead :Missing . "
+        turtle += ":Public :hasEffectiveAccess :Bucket, :Missing . "
+        found = self.results(turtle)
+        reported = {r[0] for r in found if r[3] == "EffectiveAccessShape"}
+        expected = {f"{case}_{prop}" for case in bad for prop in self.ACCESS}
+        self.assertEqual(reported, expected | {"Mixed", "Public"})
+        self.assertEqual({r[2] for r in found if r[3] == "EffectiveAccessShape"}, {"Violation"})
+
+
 class TestAccessFindingShapesRejectBadData(ShapeCases):
     """REQ-061: the shapes for the provenance of derived access fire on bad data and accept good data."""
 

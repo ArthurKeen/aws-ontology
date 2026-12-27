@@ -955,7 +955,7 @@
 # aws-ontology_REQ-018-policy-statement-coverage). AWSManagedPolicy individuals
 # with no policyDocument at all (AmazonEKSClusterPolicy, AmazonEKSWorkerNodePolicy,
 # AmazonEKS_CNI_Policy, AmazonEC2ContainerRegistryReadOnly, S3ReadOnlyAccess,
-# LambdaBasicExecution) are deliberately left without a structured statement: their
+# LambdaBasicExecution, AdministratorAccessPolicy) are deliberately left without a structured statement: their
 # content is defined and owned by AWS, referenced here only by ARN.
 
 :AllowSecurityAuditActions rdf:type :PolicyStatement ;

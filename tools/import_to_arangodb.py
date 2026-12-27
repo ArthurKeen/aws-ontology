@@ -19,13 +19,18 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from utils.common import TTL_FORMAT, get_ontology_files, load_ontology_graph
+from utils.common import (
+    ONTOLOGY_NAMESPACE,
+    TTL_FORMAT,
+    get_ontology_files,
+    load_ontology_graph,
+)
 from utils.logging_config import setup_tool_logging
 
 try:
     from arango import ArangoClient
     from arango_rdf import ArangoRDF
-    from rdflib import Graph
+    from rdflib import RDFS, Graph, URIRef
 
     ARANGO_AVAILABLE = True
 except ImportError as e:
@@ -112,11 +117,35 @@ TRANSFORMS = {
 }
 
 
+def add_effective_access(graph: Graph) -> int:
+    """Add hasEffectiveAccess beside every specific access level (canRead, canWrite, ...).
+
+    A reasoner infers it from rdfs:subPropertyOf, but AQL doesn't reason, so a traversal over
+    hasEffectiveAccess would miss access recorded only at a specific level. The levels are read
+    from the graph, so it must include the ontology. Changes the graph in place; returns the
+    number of triples added.
+    """
+    parent = URIRef(ONTOLOGY_NAMESPACE + "hasEffectiveAccess")
+    levels = set(graph.transitive_subjects(RDFS.subPropertyOf, parent)) - {parent}
+    before = len(graph)
+    for level in levels:
+        for principal, resource in list(graph.subject_objects(level)):
+            graph.add((principal, parent, resource))
+    return len(graph) - before
+
+
 def import_rdf_data(
     db, graph: Graph, model: str = "pgt", graph_name: str = "AWSOntology", overwrite: bool = True
 ) -> bool:
-    """Import RDF data into ArangoDB as a named graph using the chosen ArangoRDF transform."""
+    """Import RDF data into ArangoDB as a named graph using the chosen ArangoRDF transform.
+
+    The graph is changed: see add_effective_access. ArangoRDF also changes it.
+    """
     try:
+        added = add_effective_access(graph)
+        if added:
+            logging.info(f"Added {added} hasEffectiveAccess triples implied by specific levels")
+
         logging.info("Initializing ArangoRDF...")
         arango_rdf = ArangoRDF(db)
 

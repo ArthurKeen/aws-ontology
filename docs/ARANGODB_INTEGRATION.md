@@ -118,6 +118,16 @@ graph.parse("my_inventory.ttl")
 ArangoRDF(db).rdf_to_arangodb_by_pgt("MyAWSInventory", graph, overwrite_graph=True)
 ```
 
+If your data records access at a specific level (`canRead`, `canWrite`, ...), each such edge needs a
+`hasEffectiveAccess` edge beside it, because AQL doesn't infer it. The import tool adds the missing
+ones. If you call ArangoRDF directly, add them before the import:
+
+```python
+from tools.import_to_arangodb import add_effective_access
+
+add_effective_access(graph)  # the graph must include ontology/aws.ttl
+```
+
 ## Troubleshooting
 
 | Symptom | Fix |

@@ -3533,7 +3533,8 @@ prov:invalidatedAtTime a owl:DatatypeProperty ;
 # can also be the subject, and is then inferred to be a Principal as well as an AWSResource.
 # Sub-properties inherit the domain and range.
 # Record hasEffectiveAccess alongside the specific access level, so queries and graph imports
-# that don't apply RDFS reasoning still find the access.
+# that don't apply RDFS reasoning still find the access. (tools/import_to_arangodb.py adds it where
+# it is missing.)
 :hasEffectiveAccess a owl:ObjectProperty ;
     rdfs:label "has effective access" ;
     rdfs:comment "Derived: after policy evaluation, the principal is allowed at least one action on the resource. For an IAM group, this is the access its members inherit through it. Not an AWS attribute; computed from policies, boundaries, SCPs and role assumption." ;
@@ -3567,8 +3568,8 @@ prov:invalidatedAtTime a owl:DatatypeProperty ;
 
 :isAdministrator a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "is administrator" ;
-    rdfs:comment "Derived: whether the user's or role's effective permissions amount to full administrative access (e.g. Allow * on *, as granted by the AWS managed policy AdministratorAccess)" ;
-    rdfs:domain :IAMEntity ;
+    rdfs:comment "Derived: whether the effective permissions of the user, group or role amount to full administrative access (e.g. Allow * on *, as granted by the AWS managed policy AdministratorAccess). For an IAM group, these are the permissions its members inherit through it." ;
+    rdfs:domain :IAMIdentity ;
     rdfs:range xsd:boolean .
 
 # Provenance of derived access

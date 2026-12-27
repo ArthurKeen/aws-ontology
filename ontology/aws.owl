@@ -2882,8 +2882,8 @@
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#isAdministrator">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
-    <rdfs:comment>Derived: whether the user's or role's effective permissions amount to full administrative access (e.g. Allow * on *, as granted by the AWS managed policy AdministratorAccess)</rdfs:comment>
-    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMEntity"/>
+    <rdfs:comment>Derived: whether the effective permissions of the user, group or role amount to full administrative access (e.g. Allow * on *, as granted by the AWS managed policy AdministratorAccess). For an IAM group, these are the permissions its members inherit through it.</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMIdentity"/>
     <rdfs:label>is administrator</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
   </rdf:Description>

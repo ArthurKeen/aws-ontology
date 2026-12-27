@@ -916,6 +916,18 @@
         sh:message "A federated principal is identified by the ARN of an IAM SAML or OIDC provider, or by the domain of a provider built in to AWS (cognito-identity.amazonaws.com, www.amazon.com, graph.facebook.com, accounts.google.com)." ;
     ] .
 
+# Access recorded to a node that the data doesn't describe, or that isn't an AWS resource. The can*
+# properties are listed as well, so that access recorded without hasEffectiveAccess is checked too.
+# The alternative path reports a resource once, however many of the properties point to it.
+:EffectiveAccessShape a sh:NodeShape ;
+    sh:targetSubjectsOf :hasEffectiveAccess, :canList, :canRead, :canWrite, :canManagePermissions, :canTag ;
+    sh:property [
+        sh:path [ sh:alternativePath ( :hasEffectiveAccess :canList :canRead :canWrite :canManagePermissions :canTag ) ] ;
+        sh:class :AWSResource ;
+        sh:severity sh:Violation ;
+        sh:message "Effective access must be to an AWS resource that the data describes: give the node its class, such as S3Bucket." ;
+    ] .
+
 # A node that is referred to but not described: it has no type, or only the generic ones that OWL
 # tools such as Protégé add to every individual. Used by the shapes below; it has no target.
 :NotInDataShape a sh:NodeShape ;
