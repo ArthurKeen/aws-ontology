@@ -4,8 +4,8 @@ AWS Change Monitoring Tool
 
 Monitors various AWS sources for changes that might affect the ontology:
 - AWS What's New RSS feed
-- CloudFormation resource types
-- API documentation changes
+- CloudFormation resource types (not implemented)
+- API documentation changes (not implemented)
 - Service announcements
 
 Usage:
@@ -29,6 +29,9 @@ sys.path.insert(0, str(project_root))
 
 from utils.cli_common import create_base_parser, handle_keyboard_interrupt
 from utils.logging_config import setup_tool_logging
+
+# Sources that run but don't check AWS yet; reports list them under "not_checked".
+PLACEHOLDER_SOURCES = ("cloudformation", "api-docs")
 
 
 class AWSChangeMonitor:
@@ -105,8 +108,10 @@ class AWSChangeMonitor:
         return recent_changes
 
     def monitor_cloudformation_resources(self, compare_with_cache: bool = True) -> dict:
-        """Monitor CloudFormation resource types for new services."""
-        logging.info("Monitoring CloudFormation resource types...")
+        """Monitor CloudFormation resource types (placeholder: compares a fixed list)."""
+        logging.warning(
+            "CloudFormation monitoring is not implemented; it only compares a fixed list of types"
+        )
 
         cache_file = self.output_dir / "cf_resources_cache.json"
 
@@ -145,30 +150,17 @@ class AWSChangeMonitor:
         return result
 
     def monitor_api_docs(self, services: list[str] = None) -> list[dict]:
-        """Monitor AWS API documentation for changes (placeholder)."""
-        logging.info("Monitoring AWS API documentation...")
+        """Monitor AWS API documentation for changes (placeholder: always returns no changes)."""
+        # An actual implementation would require web scraping or API access to AWS documentation
+        logging.warning(
+            "API documentation monitoring is not implemented; not checked: %s",
+            ", ".join(sorted(services or self.core_services)),
+        )
+        return []
 
-        if services is None:
-            services = list(self.core_services)
-
-        # This is a placeholder - actual implementation would require
-        # web scraping or API access to AWS documentation
-        changes = []
-
-        for service in services:
-            # Placeholder for API monitoring logic
-            change = {
-                "service": service,
-                "status": "monitoring_not_implemented",
-                "message": f"API monitoring for {service} requires additional implementation",
-                "source": "api-docs",
-            }
-            changes.append(change)
-
-        logging.warning("API documentation monitoring requires additional implementation")
-        return changes
-
-    def generate_report(self, changes: list[dict], output_file: str = None) -> str:
+    def generate_report(
+        self, changes: list[dict], output_file: str = None, not_checked: list[str] = None
+    ) -> str:
         """Generate a comprehensive change report."""
         if output_file is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -181,6 +173,7 @@ class AWSChangeMonitor:
             "changes_by_priority": {},
             "changes_by_service": {},
             "changes_by_source": {},
+            "not_checked": not_checked or [],
             "high_priority_summary": [],
             "all_changes": changes,
         }
@@ -417,10 +410,12 @@ def main():
 
         # Generate report
         if args.output:
-            monitor.generate_report(all_changes, args.output)
+            not_checked = [s for s in PLACEHOLDER_SOURCES if args.source in (s, "all")]
+            monitor.generate_report(all_changes, args.output, not_checked)
 
-        # Print summary
-        if not args.quiet:
+        # Print summary. A placeholder source alone checks nothing, so finding nothing is not
+        # "no significant changes".
+        if not args.quiet and (all_changes or args.source not in PLACEHOLDER_SOURCES):
             monitor.print_summary(all_changes)
 
     except Exception as e:

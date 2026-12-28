@@ -46,7 +46,7 @@ help:
 # Install Python dependencies (runtime + dev). Prefer uv when available.
 install-deps:
 	@echo "Installing Python dependencies..."
-	@command -v uv >/dev/null 2>&1 && uv sync || pip install -r requirements.txt pytest ruff
+	@command -v uv >/dev/null 2>&1 && uv sync || pip install -r requirements.txt pytest ruff owlready2
 
 # Set up Git hooks
 setup-hooks:

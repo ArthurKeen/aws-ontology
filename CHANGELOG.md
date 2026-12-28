@@ -269,6 +269,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   never `aws.owl`, that the deprecated scheduler daemon doesn't start, and that the README's counts
   describe `main`, not v0.6.0. `CONTRIBUTING.md` now gives the PRD's six-month notice period for
   deprecated terms.
+- `tools/monitor_aws_changes.py` no longer counts its unimplemented `api-docs` source as changes.
+  `--source all`, which `make monitor-weekly` and `make monitor-all` use, reported one "Unknown"
+  change per service. It and the `cloudformation` placeholder now log a warning that they are not
+  implemented, no longer print "No significant changes detected" when run alone, and are listed
+  under `not_checked` in JSON reports.
+- `make install-deps` installs `owlready2` when it falls back to pip. Without it, the HermiT
+  consistency test was skipped.
 - **ARNs for API Gateway resources and methods, CodePipeline stages and Config recorders.** The
   SHACL shapes header listed these four classes as having no ARN in AWS, but the
   [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html)
