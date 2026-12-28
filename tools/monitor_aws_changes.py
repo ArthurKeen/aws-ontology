@@ -14,10 +14,13 @@ Usage:
     python tools/monitor_aws_changes.py --source all --output report.json
 """
 
+import http.client
 import json
 import logging
+import os
 import re
 import sys
+import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -29,6 +32,9 @@ sys.path.insert(0, str(project_root))
 
 from utils.cli_common import create_base_parser, handle_keyboard_interrupt
 from utils.logging_config import setup_tool_logging
+
+FEED_URL = "https://aws.amazon.com/new/feed/"
+FEED_TIMEOUT = 30  # seconds without a reply; feedparser's own fetch has no timeout
 
 # Sources that run but don't check AWS yet; reports list them under "not_checked".
 PLACEHOLDER_SOURCES = ("cloudformation", "api-docs")
@@ -68,18 +74,39 @@ class AWSChangeMonitor:
         }
 
     def monitor_whats_new(self, days: int = 7) -> list[dict]:
-        """Monitor AWS What's New RSS feed for recent changes."""
+        """Monitor AWS What's New RSS feed for recent changes.
+
+        Raises RuntimeError if the feed can't be read, so an outage isn't mistaken for a quiet week.
+        """
         logging.info(f"Monitoring AWS What's New for the last {days} days...")
 
-        feed_url = "https://aws.amazon.com/new/feed/"
+        request = urllib.request.Request(FEED_URL, headers={"User-Agent": feedparser.USER_AGENT})
         try:
-            feed = feedparser.parse(feed_url)
-        except Exception as e:
-            logging.error(f"Error fetching RSS feed: {e}")
-            return []
+            with urllib.request.urlopen(request, timeout=FEED_TIMEOUT) as response:
+                feed = feedparser.parse(response.read())
+        except (OSError, http.client.HTTPException) as e:
+            raise RuntimeError(f"Could not read the AWS What's New feed at {FEED_URL}: {e}") from e
+
+        # The feed always lists the latest announcements, however old, so if there are none with a
+        # date, this isn't the feed we expect. feedparser doesn't raise for that.
+        dates = [e.published_parsed for e in feed.entries if e.get("published_parsed")]
+        if not dates:
+            reason = feed.get("bozo_exception") or f"{len(feed.entries)} entries, none with a date"
+            raise RuntimeError(f"Could not read the AWS What's New feed at {FEED_URL}: {reason}")
 
         cutoff_date = datetime.now() - timedelta(days=days)
         recent_changes = []
+
+        # The feed drops its oldest announcements as new ones arrive.
+        oldest = datetime(*min(dates)[:6])
+        if oldest > cutoff_date:
+            warning = (
+                f"The feed only goes back to {oldest:%Y-%m-%d %H:%M}, not the full {days} days: "
+                "older announcements may be missed. Check https://aws.amazon.com/new/"
+            )
+            logging.warning(warning)
+            if os.getenv("GITHUB_ACTIONS"):
+                print(f"::warning::{warning}")  # shows on the workflow run's page
 
         for entry in feed.entries:
             # Parse entry date; feedparser sets published_parsed to None for
@@ -419,7 +446,7 @@ def main():
             monitor.print_summary(all_changes)
 
     except Exception as e:
-        print(f"❌ Error during monitoring: {e}")
+        print(f"❌ Error during monitoring: {e}", file=sys.stderr)
         return 1
 
     return 0

@@ -326,6 +326,10 @@ pip install -r requirements.txt
 ```
 
 **3. Network/RSS Feed Issues**
+
+If the What's New feed can't be read, `monitor_aws_changes.py` prints the reason, writes no report and
+exits with status 1. Run it again once the feed is back.
+
 ```bash
 # Test connectivity
 curl https://aws.amazon.com/new/feed/

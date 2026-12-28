@@ -13,6 +13,7 @@ Requires ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (OpenAI; model from OPENAI
 default gpt-5.5). If both are set, Claude is used. Designed to run from .github/workflows/
 ontology-monitor.yml on a schedule; exits 0 with no output file when nothing
 new is found, so the workflow only opens a PR when there's something to review.
+Exits 1 if the feed can't be read, so the run fails instead of looking like a quiet week.
 
 Usage:
     python tools/propose_ontology_updates.py --days 8
@@ -241,7 +242,11 @@ def main() -> int:
         return 1
 
     monitor = AWSChangeMonitor()
-    changes = monitor.monitor_whats_new(days=args.days)
+    try:
+        changes = monitor.monitor_whats_new(days=args.days)
+    except RuntimeError as e:
+        logging.error("%s", e)
+        return 1
     if not changes:
         logging.info("No AWS announcements in the lookback window")
         set_github_output("findings", "false")

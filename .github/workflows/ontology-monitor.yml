@@ -16,7 +16,12 @@ name: Ontology coverage monitor
 on:
   schedule:
     - cron: "0 9 * * 1" # Weekly, Monday 09:00 UTC
-  workflow_dispatch: {} # Manual trigger for testing
+  workflow_dispatch: # Manual trigger, for testing or to catch up after a failed run
+    inputs:
+      days:
+        description: "Days to look back (the feed only holds the latest 100 announcements)"
+        type: number
+        default: 8
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
     # Run only in the primary repository; mirrors would open duplicate PRs and spend API credits.
     if: github.repository == 'arango-solutions-org/aws-ontology'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -49,7 +55,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-        run: uv run python tools/propose_ontology_updates.py --days 8
+          DAYS: ${{ inputs.days || 8 }} # Scheduled runs have no inputs
+        run: uv run python tools/propose_ontology_updates.py --days "$DAYS"
 
       - name: Open PR with findings
         if: steps.monitor.outputs.findings == 'true'

@@ -260,6 +260,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PR, so two runs on the same day, or a re-run, don't collide.
 
 ### Fixed
+- **An unreadable AWS What's New feed fails the run.** The coverage monitor and
+  `tools/monitor_aws_changes.py` reported no changes and succeeded when the feed was down, so that
+  week's announcements could be missed without anyone knowing. Both now exit 1 with the reason, and
+  give up after 30 seconds without a reply. To catch up afterwards, the coverage monitor workflow
+  can be started by hand with a `days` look-back. Both warn when the feed, which holds only the
+  latest 100 announcements, doesn't go back far enough. The scheduler's weekly task sends a failure
+  notification, as the daily one does.
 - **Documentation checked against the code.** The guides' SPARQL, AQL and Python
   examples were run, and their counts, term names, links, tool options and make targets checked.
   Corrected: tools, options and functions that don't exist (`docs/MAINTENANCE_STRATEGY.md`,

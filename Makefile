@@ -77,7 +77,7 @@ test-performance:
 
 # Smoke-test the CLI tools
 test-smoke:
-	python -m pytest tests/test_tools_smoke.py
+	python -m pytest tests/test_tools_smoke.py tests/test_monitor_feed.py
 
 # OWL 2 DL compliance checks
 test-dl:
