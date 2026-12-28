@@ -260,6 +260,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PR, so two runs on the same day, or a re-run, don't collide.
 
 ### Fixed
+- **Documentation checked against the code.** The guides' SPARQL, AQL and Python
+  examples were run, and their counts, term names, links, tool options and make targets checked.
+  Corrected: tools, options and functions that don't exist (`docs/MAINTENANCE_STRATEGY.md`,
+  `tools/README.md`), an AQL query, a Python example and install steps that didn't work
+  (`docs/USAGE_GUIDE.md`), missing SPARQL prefixes, the disjoint-classes query, which returned
+  nothing, and the services missing from the README's list. The guides now say to edit `aws.ttl`,
+  never `aws.owl`, that the deprecated scheduler daemon doesn't start, and that the README's counts
+  describe `main`, not v0.6.0. `CONTRIBUTING.md` now gives the PRD's six-month notice period for
+  deprecated terms.
 - **ARNs for API Gateway resources and methods, CodePipeline stages and Config recorders.** The
   SHACL shapes header listed these four classes as having no ARN in AWS, but the
   [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html)
@@ -272,13 +281,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The eight affected examples now carry ARNs, so SHACL warnings drop from 49 to 41. The four classes
   are off the no-ARN list in the header and in `test_only_by_design_warnings`. New tests pin the
   ARN formats and check that each method's, resource's and stage's ARN extends its parent's.
-  The ontology's `dcterms:description` no longer says every type's ARN was checked one by one; it
-  now says the remaining no-ARN classes have not each been rechecked against the reference.
   `ProductionStage`'s ARN now ends in its stage name (`/stages/prod`, not `/stages/production`).
   This corrects the v0.6.0 notes below: they say `ConfigurationRecorder` and `CodePipelineStage`
   were verified to have no ARN, which was wrong. The other no-ARN classes those notes call
-  verified (such as `AthenaQueryExecution`, `EMRStep` and `OpenSearchIndex`) have not been
-  rechecked against the reference.
+  verified (such as `AthenaQueryExecution`, `EMRStep` and `OpenSearchIndex`) were rechecked in the
+  next entry.
 - **Every example ARN checked against AWS's documentation.** The examples' 178 ARNs were
   compared, resource type by resource type, with the Service Authorization Reference. Where
   the reference doesn't list an object, they were compared with the service's API reference.

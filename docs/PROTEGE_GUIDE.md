@@ -13,6 +13,9 @@ This guide helps you explore the enhanced AWS Ontology using Protégé, the prem
 open ontology/aws.owl
 ```
 
+To see the example instances too, open `ontology/examples.ttl` instead: it imports the ontology, and
+`ontology/catalog-v001.xml` tells Protégé to use the local copy.
+
 **Method 2: Via Protégé Menu**
 1. Launch Protégé
 2. File → Open
@@ -21,7 +24,7 @@ open ontology/aws.owl
 ## 📊 What You'll Find
 
 ### Class Hierarchy (217 Classes)
-- **Base Resources**: `ComputeResource`, `StorageResource`, `NetworkingResource`, `IntegrationResource`, `DeploymentResource`
+- **Base Resources**: `ComputeResource`, `StorageResource`, `DatabaseResource`, `NetworkingResource`, `IdentityResource`, `SecurityResource`, `MonitoringResource`, `IntegrationResource`, `AIResource`, `AnalyticsResource`, `DeploymentResource`
 - **Container Services**: `ECSCluster`, `EKSCluster`, `FargateService`, `ECRRepository`
 - **API & Integration**: `APIGateway`, `StepFunction`, `EventBridge`, `SNSTopic`, `SQSQueue`
 - **Enhanced IAM**: `IAMUser`, `IAMRole`, `IAMPolicy` with subtypes
@@ -86,10 +89,11 @@ open ontology/aws.owl
 - `incursChargeFor`: Cost allocation relationships
 
 **Property Characteristics:**
-- **Functional**: `arn`, `creationDate` (unique values)
+- **Functional**: `arn`, `creationDate`, `isAdministrator`, `apiGatewayType`, `queueType`,
+  `stateMachineType` (at most one value per resource)
 - **Symmetric**: `sharesResourcesWith`
-- **Transitive**: `controls`, `dependsOn`, `createdBefore`
-- **Inverse**: Most properties have inverses (e.g., `contains` ↔ `isContainedIn`)
+- **Transitive**: `controls`, `dependsOn`, `createdBefore`, `succeeds`
+- **Inverse**: Many properties have inverses (e.g., `contains` ↔ `containedBy`)
 
 ### 4. Advanced Features
 
@@ -101,25 +105,31 @@ open ontology/aws.owl
 
 **SPARQL Queries:**
 1. Window → Tabs → SPARQL Query
-2. Try these example queries:
+2. Try these example queries, one at a time:
 
 ```sparql
 # Find all container services
 PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?service WHERE {
   ?service rdfs:subClassOf* :ComputeResource .
   ?service rdfs:label ?label .
   FILTER(CONTAINS(?label, "ECS") || CONTAINS(?label, "EKS") || CONTAINS(?label, "Fargate"))
 }
+```
 
-# Find services that can trigger Step Functions
+```sparql
+# Find services that can trigger Step Functions (needs the example instances)
 PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
 SELECT ?service ?stepFunction WHERE {
   ?service :triggersStepFunction ?stepFunction
 }
+```
 
+```sparql
 # Find all cost-related properties
 PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?property WHERE {
   ?property rdfs:label ?label .
   FILTER(CONTAINS(LCASE(?label), "cost") || CONTAINS(LCASE(?label), "billing"))
@@ -136,11 +146,11 @@ SELECT ?property WHERE {
 
 ### Disjoint Classes
 - [ ] Base resource types are mutually exclusive
-- [ ] IAM policy types don't overlap
-- [ ] Container service types are distinct
+- [ ] Managed and inline policies don't overlap, nor do AWS-managed and customer-managed ones
+- [ ] `ECSCluster`, `EKSCluster` and `FargateService` are distinct
 
 ### Property Hierarchies
-- [ ] All inverse properties are properly declared
+- [ ] Inverse properties are properly declared
 - [ ] Domain and range restrictions are correct
 - [ ] Property characteristics (functional, transitive) work
 

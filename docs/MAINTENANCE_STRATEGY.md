@@ -28,18 +28,23 @@ This document outlines strategies and processes for keeping the AWS Ontology syn
 ## 2. Monitoring Strategy
 
 ### 2.1 Automated Monitoring
+The [ontology coverage monitor](../.github/workflows/ontology-monitor.yml) runs every Monday in GitHub
+Actions. It uses an LLM to compare AWS "What's New" announcements with the scope in
+[PRD §3](PRD.md), and opens a pull request with proposed additions for human review. It never edits
+the ontology itself.
+
+To look at changes by hand:
+
 ```bash
-# Set up RSS feed monitoring
-tools/monitor_aws_changes.py --feed aws-whats-new --frequency daily
-
-# Monitor CloudFormation resource types
-tools/monitor_aws_changes.py --source cloudformation --frequency weekly
-
-# Track API changes
-tools/monitor_aws_changes.py --source api-docs --services ec2,iam,s3 --frequency weekly
+# Announcements from the last 7 days
+python tools/monitor_aws_changes.py --source whats-new --days 7
 ```
 
+Tracking CloudFormation resource types (`--source cloudformation`) and API documentation
+(`--source api-docs`) is not implemented yet. Both options run, but neither finds real changes.
+
 ### 2.2 Manual Review Process
+- **Weekly Triage**: Review the monitor's proposal pull request
 - **Monthly Review**: Systematic review of AWS What's New
 - **Quarterly Deep Dive**: Comprehensive service documentation review
 - **Annual Assessment**: Full ontology alignment with AWS architecture
@@ -92,12 +97,12 @@ graph TD
 ### 4.2 Implementation Steps
 1. **Create GitHub Issue**: Document the change and rationale
 2. **Design Impact**: Identify affected classes, properties, examples
-3. **Update Ontology**: Modify OWL/TTL files
+3. **Update Ontology**: Edit `ontology/aws.ttl`, then regenerate `aws.owl` with `make sync-ttl-to-owl`
 4. **Update Examples**: Add/modify example instances
 5. **Run Tests**: Ensure all quality tests pass
-6. **Update Documentation**: README, PRD, comments
-7. **Version Bump**: Increment ontology version
-8. **Commit & Push**: Use descriptive commit messages
+6. **Update Documentation**: README, PRD, comments, and a CHANGELOG entry under `[Unreleased]`
+7. **Open a Pull Request**: See [CONTRIBUTING.md](../CONTRIBUTING.md); CI must pass
+8. **Version Bump**: Increment the ontology version when releasing, not in each change
 
 ### 4.3 Version Management
 ```
@@ -110,36 +115,24 @@ Patch: Bug fixes, clarifications, minor updates
 
 ## 5. Automation Tools
 
-### 5.1 Change Detection Script
-```python
-# tools/monitor_aws_changes.py
-# - Monitors AWS RSS feeds
-# - Tracks CloudFormation resource types
-# - Compares API documentation
-# - Generates change reports
-```
+### 5.1 Coverage Monitor
+[`tools/propose_ontology_updates.py`](../tools/propose_ontology_updates.py), run weekly by the
+workflow in §2.1, drafts proposed classes for services the ontology doesn't cover. Its API keys and
+settings are in [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 
-### 5.2 Update Assistant
-```python
-# tools/update_assistant.py
-# - Suggests ontology changes based on AWS updates
-# - Validates proposed changes against existing structure
-# - Generates example instances for new services
-```
+### 5.2 Change Detection Script
+[`tools/monitor_aws_changes.py`](../tools/monitor_aws_changes.py) lists recent AWS announcements
+and writes change reports. It needs no API key.
 
 ### 5.3 Validation Pipeline
-```python
-# tools/validate_updates.py
-# - Runs comprehensive test suite
-# - Checks backward compatibility
-# - Validates against AWS documentation
-```
+The test suite (`make test`) runs in [CI](../.github/workflows/ci.yml) on every pull request. It
+covers OWL 2 DL consistency (HermiT), SHACL validation, documented ARN formats, OWL/TTL
+synchronization and the ArangoDB import. Backward compatibility is checked in review.
 
 ## 6. Maintenance Schedule
 
 ### 6.1 Regular Activities
-- **Daily**: Monitor AWS What's New RSS feed
-- **Weekly**: Review change queue, process low-impact updates
+- **Weekly**: Review the coverage monitor's proposal pull request, process low-impact updates
 - **Monthly**: 
   - Review AWS blog posts and major announcements
   - Process medium-impact changes
@@ -224,8 +217,8 @@ For breaking changes, provide:
 
 ### 10.1 Development Tools
 - **Pre-commit Hooks**: Automatic validation
-- **CI/CD Pipeline**: Automated testing and deployment
-- **Version Control**: Git flow for change management
+- **CI Pipeline**: Automated testing
+- **Version Control**: Feature branches merged to `main` by pull request
 - **Issue Tracking**: GitHub issues for change management
 
 ### 10.2 Monitoring Integration
@@ -276,4 +269,4 @@ For breaking changes, provide:
 - **Natural Language Processing**: Automated documentation analysis
 - **Graph Analysis**: Relationship pattern detection
 - **Predictive Modeling**: Anticipate AWS service evolution
-- **Collaborative Filtering**: Community-driven updates 
+- **Collaborative Filtering**: Community-driven updates

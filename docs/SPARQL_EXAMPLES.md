@@ -4,6 +4,10 @@
 
 These SPARQL queries demonstrate the power of your enhanced AWS Ontology. Use them in Protégé's SPARQL Query tab or any SPARQL endpoint.
 
+Queries 4–15, 21 and 22 look at instances, so load `ontology/examples.ttl` or your own
+data along with the ontology. The shipped examples return results for queries 4, 5, 21 and 22, but
+don't yet include matching data for queries 6–15. The other queries run on the ontology alone.
+
 ## 📋 Basic Queries
 
 ### 1. List All Classes
@@ -273,19 +277,16 @@ SELECT ?class ?property ?cardinality WHERE {
 }
 ```
 
-### 20. Disjoint Class Groups
+### 20. Disjoint Classes
 ```sparql
 PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?class1 ?class2 WHERE {
-  ?disjoint a owl:AllDisjointClasses .
-  ?disjoint owl:members ?list .
-  ?list rdf:rest*/rdf:first ?class1 .
-  ?list rdf:rest*/rdf:first ?class2 .
-  FILTER(?class1 != ?class2)
+  ?class1 owl:disjointWith ?class2 .
 }
+ORDER BY ?class1 ?class2
 ```
 
 ## 🔍 Access Provenance Queries

@@ -4,7 +4,8 @@ This directory contains utilities for working with the AWS Ontology in various f
 
 ## Format Synchronization: `sync_formats.py`
 
-Maintains synchronization between OWL/XML and Turtle (TTL) formats of the ontology.
+Maintains synchronization between the RDF/XML (`aws.owl`) and Turtle (`aws.ttl`) serializations of
+the ontology. `aws.ttl` is the editing source; `aws.owl` is generated from it.
 
 ### Usage
 
@@ -12,46 +13,72 @@ Maintains synchronization between OWL/XML and Turtle (TTL) formats of the ontolo
 # Check if formats are synchronized
 python tools/sync_formats.py check
 
-# Convert OWL to TTL
-python tools/sync_formats.py owl-to-ttl
-
-# Convert TTL to OWL
+# Regenerate aws.owl from aws.ttl (the normal direction)
 python tools/sync_formats.py ttl-to-owl
 
-# Auto-sync (chooses direction based on modification times)
+# Overwrite aws.ttl from aws.owl. This drops the comments in aws.ttl.
+python tools/sync_formats.py owl-to-ttl
+
+# Check, and if they differ, ask which file to use as the source
 python tools/sync_formats.py sync
 ```
 
 ### Features
 
-- **Bidirectional conversion** between OWL/XML and Turtle formats
+- **Bidirectional conversion** between RDF/XML and Turtle
 - **Semantic equivalence checking** to ensure no data loss
-- **Automatic format detection** and validation
+- **Deterministic RDF/XML output**, so `aws.owl` changes only where the ontology does
 - **Integration with Git hooks** for pre-commit validation
+
+## ArangoDB Import: `import_to_arangodb.py`
+
+Imports the ontology and its examples into ArangoDB with ArangoRDF, as a property graph (`pgt`, the
+default), a labeled property graph (`lpg`) or an RDF-topology graph (`rpt`). Needs
+`ARANGO_PASSWORD`. See the [ArangoDB Integration Guide](../docs/ARANGODB_INTEGRATION.md).
+
+```bash
+python tools/import_to_arangodb.py --database aws_ontology --test-queries
+```
+
+## Ontology Coverage Monitor: `propose_ontology_updates.py`
+
+Uses an LLM to compare AWS "What's New" announcements with the scope in the PRD, and writes
+proposed additions to `docs/proposals/` for human review. It never edits the ontology. The
+[ontology-monitor workflow](../.github/workflows/ontology-monitor.yml) runs it weekly. Needs an
+OpenAI or Anthropic API key: see [Environment Variables](../docs/ENVIRONMENT_VARIABLES.md).
+
+```bash
+uv run --group monitor --env-file .env python tools/propose_ontology_updates.py --days 8
+```
+
+## Git Hooks: `setup_git_hooks.py`
+
+Installs the pre-commit hook in `.githooks/`, which blocks a commit when `aws.owl` and `aws.ttl`
+differ. Run it with `make setup-hooks`.
 
 ## AWS Change Monitoring: `monitor_aws_changes.py`
 
-Monitors AWS service documentation for changes that might affect the ontology.
+Lists recent AWS changes that might affect the ontology. Needs no API key.
 
 ### Usage
 
 ```bash
-# Run one-time monitoring check
-python tools/monitor_aws_changes.py
-
-# Check specific services
-python tools/monitor_aws_changes.py --services ec2,s3,iam
+# Announcements from the last 7 days
+python tools/monitor_aws_changes.py --source whats-new --days 7
 
 # Save results to file
-python tools/monitor_aws_changes.py --output changes.json
+python tools/monitor_aws_changes.py --source whats-new --output changes.json
 ```
 
 ### Features
 
 - **RSS feed monitoring** for AWS service updates
-- **Change detection** and classification
-- **Automated reporting** with recommendations
-- **Scheduling support** for continuous monitoring
+- **Change detection** and priority classification
+- **JSON reports** with `--output`
+
+Two sources are placeholders. `--source cloudformation` compares a fixed list of resource types, so it
+finds nothing new. `--source api-docs` adds one "not implemented" entry per service, which the summary
+shows as "Unknown" and counts as a change; `--source all` includes those entries.
 
 ## Graph Database Transformation
 
@@ -64,16 +91,12 @@ The ontology can be transformed into various graph database formats:
 ```
 
 ### Property Graph Formats
-```bash
-# Transform to Labeled Property Graph (LPG)
-# Transform to Property Graph (PG)
-# Custom transformation patterns available
-```
+Use `import_to_arangodb.py` above, with `--model pgt` or `--model lpg`.
 
 ## Requirements
 
 ```bash
-pip install rdflib>=6.0.0
+uv sync    # or: pip install -r requirements.txt
 ```
 
 ## Integration Examples
@@ -97,20 +120,11 @@ results = g.query("""
 
 ### Format Validation
 ```python
-from tools.sync_formats import check_synchronization
+# Run from the repository root
+from pathlib import Path
 
-# Validate format consistency
-is_synced, details = check_synchronization()
-if is_synced:
-    print("✅ Formats are synchronized")
-else:
-    print(f"❌ Sync issues: {details}")
+from tools.sync_formats import check_sync_status
+
+# Prints the result and returns True when the two files hold the same triples
+check_sync_status(Path("ontology/aws.owl"), Path("ontology/aws.ttl"))
 ```
-
-## Development Tools
-
-- **Format synchronization** with semantic validation
-- **Quality assurance** testing framework
-- **Change monitoring** for AWS updates
-- **Documentation generation** helpers
-- **Git integration** hooks and validators

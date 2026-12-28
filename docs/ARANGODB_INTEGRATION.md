@@ -53,10 +53,10 @@ The tool creates the database if needed and imports into a named graph (default
 |---|---|---|---|
 | `pgt` (default) | `rdf_to_arangodb_by_pgt` | One document collection per RDF class (`EC2Instance`, `VPC`, ...), one edge collection per object property (`belongsToVPC`, `attachedTo`, ...); datatype properties become document attributes | Graph analytics and AQL traversals over AWS resources |
 | `rpt` | `rdf_to_arangodb_by_rpt` | Generic resource / literal collections and a `Statement` edge collection — every triple preserved | Lossless round-tripping back to RDF |
-| `lpg` | `rdf_to_arangodb_by_lpg` | A single `Node` collection and a single `Edge` collection | Tools that expect one vertex and one edge collection |
+| `lpg` | `rdf_to_arangodb_by_lpg` | A single `Node` collection and a single `Edge` collection for the data, plus `Class` and `Property` for the schema | Tools that expect one vertex and one edge collection |
 
-Measured at v0.6.0, the ontology plus examples (about 3,300 triples then, about 3,700 now) gave
-roughly 260 collections and 2,500 documents with PGT, in about a second.
+Measured in December 2026, the ontology plus examples (about 4,400 triples) gave roughly 360
+collections and 3,200 documents with PGT, in a few seconds.
 
 ## 4. Querying a PGT import
 

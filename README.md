@@ -3,7 +3,7 @@
 [![CI](https://github.com/arango-solutions-org/aws-ontology/actions/workflows/ci.yml/badge.svg)](https://github.com/arango-solutions-org/aws-ontology/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A comprehensive semantic ontology for Amazon Web Services (AWS) resources and their relationships. This project provides a formal OWL ontology that models AWS infrastructure, services, and their complex interdependencies for advanced analysis, compliance monitoring, and automation. The AWS ontology can be used to bootstrap AWS graph projects for infrastructure mapping, security analysis, and cost optimization on graph databases that can ingest ontologies.  These include RDF databases that work natively with ontologies and property graph databases with RDF adapters, for example, it can be used with the [ArangoDB semantic layer integration](docs/ARANGODB_INTEGRATION.md) to generate ArangoDB graph schemas in different graph models such as Labeled Property Graphs (LPG) LPG, Property Graphs (PG) , and W3C Semantic Graphs (RDF).   
+A comprehensive semantic ontology for Amazon Web Services (AWS) resources and their relationships. This project provides a formal OWL ontology that models AWS infrastructure, services, and their complex interdependencies for advanced analysis, compliance monitoring, and automation. The AWS ontology can be used to bootstrap AWS graph projects for infrastructure mapping, security analysis, and cost optimization on graph databases that can ingest ontologies.  These include RDF databases that work natively with ontologies and property graph databases with RDF adapters. For example, the [ArangoDB integration](docs/ARANGODB_INTEGRATION.md) generates ArangoDB graphs in several models: Labeled Property Graphs (LPG), Property Graphs (PG), and W3C Semantic Graphs (RDF).
 
 ## Overview
 
@@ -28,6 +28,9 @@ The AWS Ontology is a semantic web resource that:
 
 Classes and properties count this ontology's own terms. It also declares the 4 classes and 5
 properties it uses from [PROV-O](https://www.w3.org/TR/prov-o/), which tools such as Protégé include.
+
+These counts describe the `main` branch, which is ahead of the latest release: v0.6.0 has 162 classes.
+See `[Unreleased]` in the [CHANGELOG](CHANGELOG.md) for what has been added since.
 
 ## Namespace and Versioning
 
@@ -77,7 +80,7 @@ for row in results:
     print(f"{row.service} depends on {row.depends_on}")
 ```
 
-```javascript
+```aql
 // AQL example after importing ontology + examples with tools/import_to_arangodb.py
 // (ArangoRDF PGT: one collection per RDF class, one edge collection per object property)
 FOR instance IN EC2Instance
@@ -159,23 +162,24 @@ graph TB
 *How the AWS Ontology integrates into analysis workflows across different platforms and use cases*
 
 ### Core Service Categories
-- **Deployment & CI/CD**: CloudFormation (Stacks, StackSets, Change Sets), CodePipeline (Pipelines, Stages)
-- **Analytics**: Glue (Databases, Tables, Crawlers, Jobs), Athena (WorkGroups, Data Catalogs, Query Executions), Kinesis (Streams, Firehose, Analytics Applications), EMR (Clusters, Steps, Notebooks), OpenSearch (Domains, Indexes, Serverless Collections), MSK Clusters
+- **Deployment & CI/CD**: CloudFormation (Stacks, StackSets, Change Sets), CodePipeline (Pipelines, Stages), CodeBuild (Projects, Builds, Report Groups)
+- **Analytics**: Glue (Databases, Tables, Crawlers, Jobs), Athena (WorkGroups, Data Catalogs, Query Executions), Kinesis (Streams, Firehose, Analytics Applications), EMR (Clusters, Steps, Notebooks), OpenSearch (Domains, Indexes, Serverless Collections), MSK Clusters, QuickSight (Data Sources, Datasets, Analyses, Dashboards), Clean Rooms (Collaborations, Memberships, Configured Tables, Analysis Templates)
 - **AI/Generative AI**: Bedrock Foundation Models, Agents, Knowledge Bases, Guardrails; SageMaker Notebooks, Training Jobs, Models, Endpoints
-- **Workforce Identity**: IAM Identity Center Instances, Permission Sets, Account Assignments
+- **Workforce Identity**: IAM Identity Center Instances, Permission Sets, Account Assignments (linked to the IAM role each one provisions)
 - **Consumer Identity**: Cognito User/Identity Pools, Identity Providers (SAML/OIDC/social), IAM SAML/OIDC Providers
 - **Principals**: IAM identities, accounts and Identity Center users and groups, plus service, public, federated and canonical-user principals, which have no ARN
 - **Access Provenance**: access findings that record which tool worked out who can access what, when, and from which policies (PROV-O)
 - **Governance**: Organizations, Organizational Units, Control Tower Landing Zones
 - **Detective Security**: GuardDuty Detectors & Findings, Security Hub & Standards Subscriptions
 - **Container Services**: ECS, EKS, Fargate, ECR
-- **API & Integration**: API Gateway, Step Functions, EventBridge, SNS, SQS
+- **API & Integration**: API Gateway, Step Functions, EventBridge, SNS, SQS, MWAA (Airflow) Environments, SES (Identities, Configuration Sets)
+- **IoT**: IoT Core (Things, Certificates, Policies, Topic Rules)
 - **Compute**: EC2, Lambda, Auto Scaling Groups
-- **Storage**: S3 (Buckets, Access Points), EBS, EFS, FSx, RDS Clusters & Snapshots, Backup Vaults
+- **Storage**: S3 (Buckets, Access Points), S3 Vectors (Vector Buckets, Indexes), S3 Tables (Table Buckets, Tables), EBS, EFS, FSx, RDS Clusters & Snapshots, Backup Vaults
 - **Database**: DynamoDB, DocumentDB, Redshift, RDS, ElastiCache (including Serverless Caches), Neptune, Aurora DSQL
 - **Networking**: VPC, Security Groups, Load Balancers, Elastic IPs, NAT/Internet Gateways, VPC Endpoints, Route 53 (including Resolver Endpoints), Transit Gateway, Direct Connect (Gateways, Connections, Virtual Interfaces), VPC Lattice, Global Accelerator, Cloud WAN, IPAM
 - **Identity & Access**: IAM Users, Roles, Policies, Instance Profiles, IAM Roles Anywhere Trust Anchors
-- **Security**: KMS Keys & Aliases, Secrets Manager, Network ACLs, Security Group Rules, WAF (Web ACLs, Rule Groups, IP Sets), Network Firewall, ACM Certificates, Private Certificate Authorities, IAM Access Analyzer
+- **Security**: KMS Keys & Aliases, Secrets Manager, Network ACLs, Security Group Rules, WAF (Web ACLs, Rule Groups, IP Sets), Network Firewall, ACM Certificates, Private Certificate Authorities, IAM Access Analyzer, Payment Cryptography (Keys, Aliases)
 - **Content Delivery**: CloudFront Distributions
 - **Monitoring**: CloudWatch, CloudTrail, Systems Manager, AWS Config (Rules, Configuration Recorder, Conformance Packs)
 
@@ -214,6 +218,7 @@ This approach allows you to choose the most appropriate representation for your 
 - RDF processing tools (rdflib)
 - Optional: Protégé for visual exploration
 - Optional: ArangoDB for graph database integration
+- Optional: a Java runtime, for the HermiT consistency test (skipped without one)
 
 ### Installation
 
@@ -224,11 +229,12 @@ cd aws-ontology
 
 # Option A (recommended): uv — creates .venv from the lockfile
 uv sync
+source .venv/bin/activate   # or prefix the commands below with `uv run`
 
 # Option B: classic venv + pip
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt pytest ruff
+pip install -r requirements.txt pytest ruff owlready2
 
 # Verify ontology integrity
 python tools/sync_formats.py check
@@ -248,13 +254,20 @@ aws-ontology/
 │   ├── examples.ttl      # Sanitized example instances
 │   └── catalog-v001.xml  # Maps ontology IRIs to local files (Protégé)
 ├── docs/
-│   ├── PRD.md           # Product Requirements Document
-│   ├── PROTEGE_GUIDE.md # Protégé exploration guide
-│   ├── SPARQL_EXAMPLES.md # 22 ready-to-use SPARQL queries
-│   └── USAGE_GUIDE.md   # Comprehensive usage documentation
-├── tests/               # Comprehensive test suite
-├── tools/               # Format synchronization utilities
-└── automation/         # AWS change monitoring tools
+│   ├── PRD.md                   # Product Requirements Document
+│   ├── USAGE_GUIDE.md           # Setup, testing, monitoring and development workflow
+│   ├── SPARQL_EXAMPLES.md       # Ready-to-use SPARQL queries
+│   ├── ARANGODB_INTEGRATION.md  # Importing into and querying ArangoDB
+│   ├── ENVIRONMENT_VARIABLES.md # Every variable the tools and tests read
+│   ├── PROTEGE_GUIDE.md         # Protégé exploration guide
+│   ├── MAINTENANCE_STRATEGY.md  # Keeping up with AWS changes
+│   └── AUTOMATION_GUIDE.md      # Deprecated: the old monitoring daemon
+├── tests/               # Test suite (run in CI)
+├── tools/               # Format sync, ArangoDB import, AWS change monitoring
+├── utils/               # Code shared by the tools
+├── w3id/                # Redirect rules for the w3id.org namespace
+├── automation/          # Deprecated monitoring daemon (use the GitHub Actions monitor)
+└── .github/workflows/   # CI and the weekly ontology coverage monitor
 ```
 
 ## Protégé Integration
@@ -285,19 +298,23 @@ The ontology supports rich SPARQL queries for analysis:
 ```sparql
 # Find all container services
 PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?service ?label WHERE {
   ?service rdfs:subClassOf* :ComputeResource .
   ?service rdfs:label ?label .
   FILTER(CONTAINS(?label, "ECS") || CONTAINS(?label, "EKS"))
 }
+```
 
+```sparql
 # Find services that can trigger Step Functions
+PREFIX : <https://w3id.org/arango-solutions/aws-ontology#>
 SELECT ?service ?stepFunction WHERE {
   ?service :triggersStepFunction ?stepFunction
 }
 ```
 
-See [`docs/SPARQL_EXAMPLES.md`](docs/SPARQL_EXAMPLES.md) for 22 ready-to-use queries.
+See [`docs/SPARQL_EXAMPLES.md`](docs/SPARQL_EXAMPLES.md) for ready-to-use queries.
 
 ## Tools & Utilities
 
@@ -306,12 +323,12 @@ See [`docs/SPARQL_EXAMPLES.md`](docs/SPARQL_EXAMPLES.md) for 22 ready-to-use que
 # Check OWL ↔ TTL synchronization
 python tools/sync_formats.py check
 
-# Convert OWL to TTL
-python tools/sync_formats.py owl-to-ttl
-
-# Convert TTL to OWL
+# Regenerate aws.owl after editing aws.ttl
 python tools/sync_formats.py ttl-to-owl
 ```
+
+`aws.ttl` is the editing source. The reverse conversion, `owl-to-ttl`, overwrites it and drops its
+comments, so use it only to recover from an edit made to `aws.owl`.
 
 ### Quality Assurance
 ```bash
@@ -329,12 +346,13 @@ make format
 ```
 
 ### AWS Change Monitoring
-```bash
-# Monitor AWS service changes
-python tools/monitor_aws_changes.py
+The [ontology coverage monitor](.github/workflows/ontology-monitor.yml) runs weekly in GitHub Actions.
+It compares AWS's "What's New" announcements with the PRD's scope and opens a pull request proposing
+additions for review. It needs an API key: see [Environment Variables](docs/ENVIRONMENT_VARIABLES.md).
 
-# Schedule automated monitoring
-make schedule-setup
+```bash
+# List recent AWS announcements locally (no API key needed)
+make monitor-changes
 ```
 
 ## Use Cases
@@ -374,6 +392,9 @@ Comprehensive testing ensures ontology quality:
 - **Performance**: Loading and query benchmarks
 - **DL Compliance**: OWL 2 DL profile checks (undeclared terms, illegal axioms)
 - **Consistency**: HermiT reasoner over ontology + examples, plus a fast disjointness-clash check
+- **SHACL Validation**: examples conform to the shapes, and each shape fires on bad data
+- **ARN Formats**: every example ARN matches the format AWS documents for its resource type
+- **ArangoDB Import**: end-to-end import into a live ArangoDB (runs when `ARANGO_TEST_HOST` is set)
 - **Tool Smoke Tests**: every CLI must start up and answer `--help`
 
 All of the above run in GitHub Actions CI on every push and pull request.
@@ -389,6 +410,9 @@ make test-examples # Example validation
 make test-performance # Performance benchmarks
 make test-dl       # OWL 2 DL compliance
 make test-smoke    # CLI smoke tests
+
+# These have no make target
+python -m pytest tests/test_consistency.py tests/test_shacl_validation.py tests/test_arn_formats.py
 ```
 
 ## Development Workflow
@@ -399,7 +423,7 @@ make test-smoke    # CLI smoke tests
 3. Create examples in `ontology/examples.ttl`
 4. Verify sync: `python tools/sync_formats.py check`
 5. Run tests: `make test`
-6. Update documentation
+6. Update documentation, including the counts in this README and the [Protégé Guide](docs/PROTEGE_GUIDE.md), and add a [CHANGELOG](CHANGELOG.md) entry
 
 ### Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
@@ -416,14 +440,12 @@ The ontology supports multiple graph database representations:
 
 #### ArangoDB Integration
 ```bash
-# Import AWS ontology into ArangoDB
-python tools/import_to_arangodb.py
-
-# Query with AQL
-from arango import ArangoClient
-client = ArangoClient(hosts='http://localhost:8529')
-db = client.db('aws_ontology', username='root', password=os.getenv('ARANGO_PASSWORD', 'your_password'))
+# Import the ontology and examples into ArangoDB, then run sanity queries
+export ARANGO_PASSWORD='your-password'
+python tools/import_to_arangodb.py --test-queries
 ```
+
+See [ArangoDB Integration](docs/ARANGODB_INTEGRATION.md) for the graph models and AQL examples.
 
 ### Analysis Tools
 - **Python**: rdflib, owlready2, networkx
@@ -440,6 +462,9 @@ db = client.db('aws_ontology', username='root', password=os.getenv('ARANGO_PASSW
 - [Environment Variables](docs/ENVIRONMENT_VARIABLES.md) - Configuration and deployment settings
 - [Protégé Guide](docs/PROTEGE_GUIDE.md) - Visual ontology exploration
 - [Maintenance Strategy](docs/MAINTENANCE_STRATEGY.md) - Long-term maintenance approach
+- [Product Requirements](docs/PRD.md) - What the ontology must cover, by requirement ID
+- [Tools](tools/README.md) - Command-line tools reference
+- [Contributing](CONTRIBUTING.md) - How to propose changes
 
 ## Community
 

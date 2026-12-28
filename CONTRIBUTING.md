@@ -55,7 +55,7 @@ required in CI). The ArangoDB import test runs when `ARANGO_TEST_HOST` is set โ€
 8. Add a `CHANGELOG.md` entry under `[Unreleased]`.
 
 Removing or renaming a class or property is a breaking change: mark it `owl:deprecated true`
-first and keep it for at least one minor release.
+first and keep it for at least six months and one minor release ([PRD ยง10](docs/PRD.md)).
 
 ## Pull requests
 
