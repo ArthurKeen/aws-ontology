@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **CloudFormation coverage check.** `tools/monitor_aws_changes.py --source cloudformation` was a stub
+  that compared seven fixed types. It now downloads the resource types AWS publishes and compares them
+  with `tools/cloudformation_types.json`, which gives each of the 1,960 types of 2026-12-30 the class
+  that models it, or none: the ontology covers 177 types, in 75 of 313 services. The ontology coverage
+  monitor lists newly published types in its proposals, and fails if the list can't be read.
+  `--update-snapshot` records new types. The `--compare` option, which used a local cache, is gone.
 - The ontology coverage monitor (`tools/propose_ontology_updates.py`) can use OpenAI: set an
   `OPENAI_API_KEY` repository secret, and optionally an `OPENAI_MODEL` variable (default
   `gpt-5.5`). Claude is still used when `ANTHROPIC_API_KEY` is set.

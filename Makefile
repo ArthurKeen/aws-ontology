@@ -77,7 +77,7 @@ test-performance:
 
 # Smoke-test the CLI tools
 test-smoke:
-	python -m pytest tests/test_tools_smoke.py tests/test_monitor_feed.py
+	python -m pytest tests/test_tools_smoke.py tests/test_monitor_feed.py tests/test_cloudformation_coverage.py
 
 # OWL 2 DL compliance checks
 test-dl:
@@ -120,7 +120,7 @@ monitor-weekly:
 # Monitor all sources with detailed report
 monitor-all:
 	@echo "Monitoring all AWS sources..."
-	python tools/monitor_aws_changes.py --source all --compare --output monitoring/comprehensive_report.json
+	python tools/monitor_aws_changes.py --source all --output monitoring/comprehensive_report.json
 
 # Create sample automation configuration
 schedule-setup:

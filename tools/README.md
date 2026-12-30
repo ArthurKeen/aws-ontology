@@ -51,6 +51,9 @@ OpenAI or Anthropic API key: see [Environment Variables](../docs/ENVIRONMENT_VAR
 uv run --group monitor --env-file .env python tools/propose_ontology_updates.py --days 8
 ```
 
+The proposal also lists newly published CloudFormation resource types: see
+[CloudFormation coverage](#cloudformation-coverage).
+
 ## Git Hooks: `setup_git_hooks.py`
 
 Installs the pre-commit hook in `.githooks/`, which blocks a commit when `aws.owl` and `aws.ttl`
@@ -76,9 +79,28 @@ python tools/monitor_aws_changes.py --source whats-new --output changes.json
 - **Change detection** and priority classification
 - **JSON reports** with `--output`
 
-Two sources are placeholders: `--source cloudformation` compares a fixed list of resource types, so it
-finds nothing new, and `--source api-docs` checks nothing. Both log a warning that they are not
-implemented, and JSON reports list them under `not_checked`.
+### CloudFormation coverage
+
+`--source cloudformation` downloads the
+[resource types AWS publishes](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resource-type-schemas.html)
+for us-east-1 and compares them with `cloudformation_types.json`. That file lists every known type with
+the ontology class that models it, or `null`. The command reports types added or withdrawn since the
+file was updated, and how much of the list the ontology covers.
+
+```bash
+# Compare; the JSON report lists every uncovered type by service
+python tools/monitor_aws_changes.py --source cloudformation --output coverage.json
+
+# After reviewing new types, record them
+python tools/monitor_aws_changes.py --source cloudformation --update-snapshot
+```
+
+When you add a class to the ontology, set it for its CloudFormation type in `cloudformation_types.json`.
+Not every class has one: S3 objects, for example, are not a CloudFormation type. If the list can't be
+read, or lacks most known types, the command fails.
+
+`--source api-docs` is a placeholder that checks nothing. It logs a warning that it is not
+implemented, and JSON reports list it under `not_checked`.
 
 ## Graph Database Transformation
 

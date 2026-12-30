@@ -122,7 +122,15 @@ class TestFeedOutage(unittest.TestCase):
             code, stdout, _, _ = self.run_tool(monitor_aws_changes, url)
         self.assertEqual(code, 0)
         self.assertIn("No significant changes", stdout)
-        with serve(reply) as url:
+        nothing_new = {"new_types": []}
+        with (
+            serve(reply) as url,
+            mock.patch.object(
+                monitor_aws_changes.AWSChangeMonitor,
+                "monitor_cloudformation_resources",
+                return_value=nothing_new,
+            ),
+        ):
             code, _, _, wrote = self.run_tool(propose_ontology_updates, url)
         self.assertEqual((code, wrote), (0, ["out"]))  # wrote findings=false for the workflow
 
