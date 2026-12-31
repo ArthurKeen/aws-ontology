@@ -44,7 +44,7 @@ python tools/import_to_arangodb.py --database aws_ontology --test-queries
 
 Uses an LLM to compare AWS "What's New" announcements with the scope in the PRD, and writes
 proposed additions to `docs/proposals/` for human review. It never edits the ontology. The
-[ontology-monitor workflow](../.github/workflows/ontology-monitor.yml) runs it weekly. Needs an
+[ontology-monitor workflow](../.github/workflows/ontology-monitor.yml) runs it twice a week. Needs an
 OpenAI or Anthropic API key: see [Environment Variables](../docs/ENVIRONMENT_VARIABLES.md).
 
 ```bash

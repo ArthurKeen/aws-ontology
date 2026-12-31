@@ -267,7 +267,7 @@ aws-ontology/
 ├── utils/               # Code shared by the tools
 ├── w3id/                # Redirect rules for the w3id.org namespace
 ├── automation/          # Deprecated monitoring daemon (use the GitHub Actions monitor)
-└── .github/workflows/   # CI and the weekly ontology coverage monitor
+└── .github/workflows/   # CI and the twice-weekly ontology coverage monitor
 ```
 
 ## Protégé Integration
@@ -346,7 +346,7 @@ make format
 ```
 
 ### AWS Change Monitoring
-The [ontology coverage monitor](.github/workflows/ontology-monitor.yml) runs weekly in GitHub Actions.
+The [ontology coverage monitor](.github/workflows/ontology-monitor.yml) runs twice a week in GitHub Actions.
 It compares AWS's "What's New" announcements with the PRD's scope and opens a pull request proposing
 additions for review. It needs an API key: see [Environment Variables](docs/ENVIRONMENT_VARIABLES.md).
 

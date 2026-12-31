@@ -18,6 +18,7 @@ Exits 1 if the feed can't be read, so the run fails instead of looking like a qu
 Usage:
     python tools/propose_ontology_updates.py --days 8
     python tools/propose_ontology_updates.py --days 8 --output-dir docs/proposals
+    python tools/propose_ontology_updates.py --since 2026-12-28T19:38:00Z  # the last run's start
     uv run --group monitor --env-file .env python tools/propose_ontology_updates.py  # key in .env
 """
 
@@ -27,7 +28,7 @@ import logging
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 project_root = Path(__file__).parent.parent
@@ -226,9 +227,25 @@ def set_github_output(name: str, value: str) -> None:
             fh.write(f"{name}={value}\n")
 
 
+# Announcements can be posted later than the time they're dated, so look back a little further.
+SINCE_OVERLAP = timedelta(hours=12)
+
+
+def utc_time(text: str) -> datetime:
+    """Parse an ISO 8601 time to a naive UTC datetime, like the feed's dates."""
+    time = datetime.fromisoformat(text)
+    return (time.astimezone(UTC) if time.tzinfo else time).replace(tzinfo=None)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Propose ontology updates from AWS feed changes")
-    parser.add_argument("--days", type=int, default=8, help="Lookback window in days")
+    window = parser.add_mutually_exclusive_group()
+    window.add_argument("--days", type=int, default=8, help="Lookback window in days")
+    window.add_argument(
+        "--since",
+        type=utc_time,
+        help="Look back to this ISO 8601 time (UTC unless it has an offset), plus 12 hours' overlap",
+    )
     parser.add_argument(
         "--output-dir", default="docs/proposals", help="Directory for the proposal document"
     )
@@ -243,7 +260,8 @@ def main() -> int:
 
     monitor = AWSChangeMonitor()
     try:
-        changes = monitor.monitor_whats_new(days=args.days)
+        since = args.since - SINCE_OVERLAP if args.since else None
+        changes = monitor.monitor_whats_new(days=args.days, since=since)
     except RuntimeError as e:
         logging.error("%s", e)
         return 1

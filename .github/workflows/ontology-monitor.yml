@@ -15,17 +15,19 @@ name: Ontology coverage monitor
 
 on:
   schedule:
-    - cron: "0 9 * * 1" # Weekly, Monday 09:00 UTC
+    # Monday and Thursday, 09:00 UTC. Twice a week because the feed holds only the latest 100
+    # announcements, which in a busy week is less than a week's worth.
+    - cron: "0 9 * * 1,4"
   workflow_dispatch: # Manual trigger, for testing or to catch up after a failed run
     inputs:
       days:
-        description: "Days to look back (the feed only holds the latest 100 announcements)"
+        description: "Days to look back (default: since the last successful scheduled run)"
         type: number
-        default: 8
 
 permissions:
   contents: write
   pull-requests: write
+  actions: read # To find the last successful run
 
 # Runs one at a time: each run closes the proposal PRs that came before it. (GitHub keeps only
 # the newest waiting run in the group, so a queued run can be replaced by a later trigger.)
@@ -49,14 +51,31 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen --group monitor
 
+      # Each run covers the time since the last successful one, so a late or failed run leaves no gap
+      # and little is proposed twice. Manual runs don't count: they may have covered fewer days.
+      - name: Find the last successful scheduled run
+        id: last
+        if: ${{ !inputs.days }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          SINCE="$(gh run list --workflow ontology-monitor.yml --branch "$DEFAULT_BRANCH" \
+            --event schedule --status success --limit 1 --json startedAt --jq '.[0].startedAt // ""')"
+          [ -n "$SINCE" ] || echo "::warning::No successful scheduled run found; looking back 8 days"
+          echo "since=$SINCE" >> "$GITHUB_OUTPUT"
+
       - name: Check for new AWS services
         id: monitor
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
-          DAYS: ${{ inputs.days || 8 }} # Scheduled runs have no inputs
-        run: uv run python tools/propose_ontology_updates.py --days "$DAYS"
+          DAYS: ${{ inputs.days || 8 }}
+          SINCE: ${{ steps.last.outputs.since }}
+        run: |
+          if [ -n "$SINCE" ]; then WINDOW=(--since "$SINCE"); else WINDOW=(--days "$DAYS"); fi
+          uv run python tools/propose_ontology_updates.py "${WINDOW[@]}"
 
       - name: Open PR with findings
         if: steps.monitor.outputs.findings == 'true'

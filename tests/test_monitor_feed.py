@@ -140,6 +140,30 @@ class TestFeedOutage(unittest.TestCase):
                     self.assertEqual("only goes back to" in errors, warns)
                     self.assertEqual("::warning::" in stdout, warns and bool(actions))
 
+    def test_since_looks_back_to_the_last_run_plus_overlap(self):
+        items = "".join(
+            ITEM.format(f"<pubDate>{day} Dec 2026 {time} GMT</pubDate>").replace("Old news", title)
+            for title, day, time in (
+                ("before", "Mon, 28", "07:00:00"),
+                ("overlap", "Mon, 28", "08:00:00"),
+                ("after", "Tue, 29", "08:00:00"),
+            )
+        )
+        for since in ("2026-12-28T19:38:00Z", "2026-12-28T12:38:00-07:00", "2026-12-28T19:38:00"):
+            with (
+                self.subTest(since=since),
+                serve(http_reply(RSS.format(items))) as url,
+                mock.patch.object(propose_ontology_updates, "build_prompt") as build_prompt,
+                mock.patch.object(
+                    propose_ontology_updates, "call_llm", return_value={"findings": []}
+                ),
+            ):
+                code, _, errors, _ = self.run_tool(propose_ontology_updates, url, "--since", since)
+                self.assertEqual(code, 0)
+                titles = [change["title"] for change in build_prompt.call_args.args[0]]
+                self.assertEqual(titles, ["overlap", "after"])
+                self.assertNotIn("only goes back to", errors)
+
 
 class TestWeeklyTaskNotifies(unittest.TestCase):
     """The scheduler's weekly task must say when it fails, whether the tool exits 1 or hangs."""

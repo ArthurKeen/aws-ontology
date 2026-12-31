@@ -73,12 +73,13 @@ class AWSChangeMonitor:
             "amazon aurora": "aurora",
         }
 
-    def monitor_whats_new(self, days: int = 7) -> list[dict]:
-        """Monitor AWS What's New RSS feed for recent changes.
+    def monitor_whats_new(self, days: int = 7, since: datetime | None = None) -> list[dict]:
+        """Monitor AWS What's New RSS feed for changes in the last `days`, or after `since` (UTC).
 
         Raises RuntimeError if the feed can't be read, so an outage isn't mistaken for a quiet week.
         """
-        logging.info(f"Monitoring AWS What's New for the last {days} days...")
+        cutoff_date = since or datetime.now() - timedelta(days=days)
+        logging.info(f"Monitoring AWS What's New since {cutoff_date:%Y-%m-%d %H:%M}...")
 
         request = urllib.request.Request(FEED_URL, headers={"User-Agent": feedparser.USER_AGENT})
         try:
@@ -94,14 +95,13 @@ class AWSChangeMonitor:
             reason = feed.get("bozo_exception") or f"{len(feed.entries)} entries, none with a date"
             raise RuntimeError(f"Could not read the AWS What's New feed at {FEED_URL}: {reason}")
 
-        cutoff_date = datetime.now() - timedelta(days=days)
         recent_changes = []
 
         # The feed drops its oldest announcements as new ones arrive.
         oldest = datetime(*min(dates)[:6])
         if oldest > cutoff_date:
             warning = (
-                f"The feed only goes back to {oldest:%Y-%m-%d %H:%M}, not the full {days} days: "
+                f"The feed only goes back to {oldest:%Y-%m-%d %H:%M}, not {cutoff_date:%Y-%m-%d %H:%M}: "
                 "older announcements may be missed. Check https://aws.amazon.com/new/"
             )
             logging.warning(warning)

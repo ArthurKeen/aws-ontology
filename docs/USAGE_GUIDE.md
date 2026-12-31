@@ -118,7 +118,7 @@ ArangoDB import test without `ARANGO_TEST_HOST`; CI runs both. See
 
 ## Monitoring AWS Changes
 
-The [ontology coverage monitor](../.github/workflows/ontology-monitor.yml) runs weekly in GitHub Actions
+The [ontology coverage monitor](../.github/workflows/ontology-monitor.yml) runs twice a week in GitHub Actions
 and opens a pull request with proposed additions. The commands below are for looking at changes
 yourself.
 

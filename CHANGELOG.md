@@ -239,6 +239,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   new `WebApplicationTaskRole`. PRD v2.4 adds it to REQ-042.
 
 ### Changed
+- The ontology coverage monitor runs every Monday and Thursday instead of weekly, and looks
+  back to the last successful scheduled run instead of 8 days, so a late or failed run leaves no gap
+  and fewer things are proposed twice. The AWS feed holds only the latest 100 announcements, and in November two weekly
+  runs in a row found it full, so announcements may have been missed.
 - `isAdministrator` now applies to any IAM identity (`IAMIdentity`), not only users and roles
   (`IAMEntity`), because administrator access is often granted through a group (#16). Before, a
   reasoner inferred that a flagged group was a user or role. Existing data stays valid.
@@ -263,8 +267,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An unreadable AWS What's New feed fails the run.** The coverage monitor and
   `tools/monitor_aws_changes.py` reported no changes and succeeded when the feed was down, so that
   week's announcements could be missed without anyone knowing. Both now exit 1 with the reason, and
-  give up after 30 seconds without a reply. To catch up afterwards, the coverage monitor workflow
-  can be started by hand with a `days` look-back. Both warn when the feed, which holds only the
+  give up after 30 seconds without a reply. The coverage monitor workflow can also be started by
+  hand with a `days` look-back. Both warn when the feed, which holds only the
   latest 100 announcements, doesn't go back far enough. The scheduler's weekly task sends a failure
   notification, as the daily one does.
 - **Documentation checked against the code.** The guides' SPARQL, AQL and Python

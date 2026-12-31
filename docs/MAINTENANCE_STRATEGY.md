@@ -28,16 +28,17 @@ This document outlines strategies and processes for keeping the AWS Ontology syn
 ## 2. Monitoring Strategy
 
 ### 2.1 Automated Monitoring
-The [ontology coverage monitor](../.github/workflows/ontology-monitor.yml) runs every Monday in GitHub
-Actions. It uses an LLM to compare AWS "What's New" announcements with the scope in
+The [ontology coverage monitor](../.github/workflows/ontology-monitor.yml) runs every Monday and
+Thursday in GitHub Actions. It uses an LLM to compare AWS "What's New" announcements with the scope in
 [PRD §3](PRD.md), and opens a pull request with proposed additions for human review. It never edits
 the ontology itself.
 
-If the feed can't be read, the run fails. A run looks back 8 days from when it starts, so re-running
-the failed run covers the whole missed week only within about a day. After that, start the workflow by
-hand with a higher `days` value: 8 plus the number of days since the failed run.
+Each run looks back to the start of the last successful scheduled run, plus 12 hours. If the feed can't
+be read, the run fails, and the next one covers what it missed. To catch up sooner, re-run the failed
+run. A manual run does the same unless you set `days`, but the next scheduled run then covers the same
+announcements again.
 
-The feed holds only the latest 100 announcements, which in a busy week can be less than 8 days' worth. A
+The feed holds only the latest 100 announcements, which in a busy week can be less than a week's worth. A
 run warns when the feed doesn't go back far enough; check the missing days on the
 [What's New page](https://aws.amazon.com/new/).
 
@@ -124,7 +125,7 @@ Patch: Bug fixes, clarifications, minor updates
 ## 5. Automation Tools
 
 ### 5.1 Coverage Monitor
-[`tools/propose_ontology_updates.py`](../tools/propose_ontology_updates.py), run weekly by the
+[`tools/propose_ontology_updates.py`](../tools/propose_ontology_updates.py), run twice a week by the
 workflow in §2.1, drafts proposed classes for services the ontology doesn't cover. Its API keys and
 settings are in [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 
