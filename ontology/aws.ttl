@@ -380,14 +380,14 @@
 
 :hasPolicy a owl:ObjectProperty ;
     rdfs:label "has policy" ;
-    rdfs:comment "Relates IAM entities (users, roles, groups) to their attached policies" ;
+    rdfs:comment "Relates IAM identities (users, groups, roles) and Identity Center permission sets to their attached policies" ;
     rdfs:range :IAMPolicy ;
     owl:equivalentProperty :hasPolicyAttachment .
 
 :hasPolicyAttachment a owl:ObjectProperty ;
     rdfs:label "has policy attachment" ;
-    rdfs:comment "Relates IAM identities (users, groups, roles) to their attached policies" ;
-    rdfs:domain :IAMIdentity ;
+    rdfs:comment "Relates IAM identities (users, groups, roles) and Identity Center permission sets to their attached policies" ;
+    rdfs:domain :IdentityResource ;
     rdfs:range :IAMPolicy .
 
 :hasSource a owl:ObjectProperty ;
