@@ -122,7 +122,7 @@ class TestFeedOutage(unittest.TestCase):
             code, stdout, _, _ = self.run_tool(monitor_aws_changes, url)
         self.assertEqual(code, 0)
         self.assertIn("No significant changes", stdout)
-        nothing_new = {"new_types": []}
+        nothing_new = {"new_types": [], "withdrawn_modeled_types": {}}
         with (
             serve(reply) as url,
             mock.patch.object(

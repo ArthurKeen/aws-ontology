@@ -183,7 +183,7 @@
     "AWS::Backup::BackupVault": "BackupVault",
     "AWS::Backup::Framework": null,
     "AWS::Backup::LegalHold": null,
-    "AWS::Backup::LogicallyAirGappedBackupVault": null,
+    "AWS::Backup::LogicallyAirGappedBackupVault": "BackupVault",
     "AWS::Backup::ReportPlan": null,
     "AWS::Backup::RestoreTestingPlan": null,
     "AWS::Backup::RestoreTestingSelection": null,
@@ -371,7 +371,7 @@
     "AWS::CloudWatch::Experiment": null,
     "AWS::CloudWatch::InsightRule": null,
     "AWS::CloudWatch::Integration": null,
-    "AWS::CloudWatch::LogAlarm": null,
+    "AWS::CloudWatch::LogAlarm": "CloudWatchAlarm",
     "AWS::CloudWatch::MetricDataQueryDefinition": null,
     "AWS::CloudWatch::MetricStream": null,
     "AWS::CloudWatch::OTelEnrichment": null,
@@ -850,7 +850,7 @@
     "AWS::FSx::DataRepositoryAssociation": null,
     "AWS::FSx::FileCache": null,
     "AWS::FSx::FileSystem": "FSxFileSystem",
-    "AWS::FSx::S3AccessPointAttachment": null,
+    "AWS::FSx::S3AccessPointAttachment": "S3AccessPoint",
     "AWS::FSx::SnapmirrorPolicy": null,
     "AWS::FSx::SnapmirrorRelationship": null,
     "AWS::FSx::Snapshot": null,
@@ -1385,7 +1385,7 @@
     "AWS::Organizations::Account": "AWSAccount",
     "AWS::Organizations::Organization": "Organization",
     "AWS::Organizations::OrganizationalUnit": "OrganizationalUnit",
-    "AWS::Organizations::Policy": "ServiceControlPolicy",
+    "AWS::Organizations::Policy": null,
     "AWS::Organizations::ResourcePolicy": null,
     "AWS::Outposts::Outpost": null,
     "AWS::Outposts::Site": null,
@@ -1962,5 +1962,6 @@
     "AWS::XRay::ResourcePolicy": null,
     "AWS::XRay::SamplingRule": null,
     "AWS::XRay::TransactionSearchConfig": null
-  }
+  },
+  "withdrawn": {}
 }

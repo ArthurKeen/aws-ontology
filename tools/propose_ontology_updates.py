@@ -4,7 +4,9 @@ Agentic ontology-update monitor.
 
 Checks the AWS "What's New" feed for services/features the ontology doesn't
 cover yet, using an LLM (Claude or OpenAI) to triage against the PRD's declared scope, and lists the
-CloudFormation resource types added since tools/cloudformation_types.json was updated. Writes a
+CloudFormation resource types added since tools/cloudformation_types.json was updated, and the ones
+with a class that AWS has withdrawn. A type that a proposal in the output directory already lists
+is not listed again. Writes a
 dated proposal document (never touches ontology/aws.ttl directly — proposed
 classes are drafts for a human, or a future interactive session, to verify
 and integrate with the same rigor as every other addition in this repo: real
@@ -28,7 +30,6 @@ import logging
 import os
 import re
 import sys
-from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -182,33 +183,77 @@ def proposal_id() -> str:
     return f"{date_str}-run{run}-{os.getenv('GITHUB_RUN_ATTEMPT') or '1'}"
 
 
-def cloudformation_section(new_types: list[str], known: dict) -> list[str]:
-    """Markdown lines listing the new CloudFormation types and the classes near them."""
-    lines = [
-        "## New CloudFormation resource types",
-        "",
-        "CloudFormation publishes these types, and `tools/cloudformation_types.json` doesn't list",
-        "them yet. They come from AWS's list, not from the LLM. Once reviewed, run",
-        "`python tools/monitor_aws_changes.py --source cloudformation --update-snapshot`, and in that",
-        "file set the class of each type the ontology models. Until then, every run lists them again.",
-        "",
-    ]
-    classes = defaultdict(set)
-    for name, class_name in known.items():
-        if class_name:
-            classes[cloudformation.service_of(name)].add(class_name)
-    for service, names in cloudformation.by_service(new_types).items():
-        modeled = ", ".join(f"`{c}`" for c in sorted(classes[service])) or "none"
-        lines.append(f"- **{service}** (classes now: {modeled})")
-        lines.extend(f"  - `{name}`" for name in names)
-    return [*lines, ""]
+NEW_TYPES_HEADING = "## New CloudFormation resource types"
+WITHDRAWN_TYPES_HEADING = "## Modeled types CloudFormation no longer lists"
+
+
+def proposal_file(output_dir: Path, pid: str) -> Path:
+    return output_dir / f"{pid}-monitor-findings.md"
+
+
+def already_proposed(output_dir: Path, own_file: Path) -> dict[str, set[str]]:
+    """The CloudFormation types that earlier proposals in output_dir list, under each heading.
+
+    The workflow puts the files of open proposal PRs there before this runs, beside the merged ones.
+    own_file, which this run writes, is left out, so running again rewrites it in full.
+    """
+    listed = {NEW_TYPES_HEADING: set(), WITHDRAWN_TYPES_HEADING: set()}
+    for path in sorted(output_dir.glob("*.md")):
+        if path == own_file:
+            continue
+        heading = None
+        for line in path.read_text().splitlines():
+            if line.startswith("## "):
+                heading = line.strip()
+            elif heading in listed:
+                listed[heading].update(re.findall(r"`(AWS::\w+::\w+)`", line))
+    return listed
+
+
+def cloudformation_section(new_types: list[str], withdrawn: dict, known: dict) -> list[str]:
+    """Markdown lines listing the new CloudFormation types with the classes near them, and the
+    withdrawn types (type -> class) that the ontology models."""
+    lines = []
+    if new_types:
+        lines += [
+            NEW_TYPES_HEADING,
+            "",
+            "CloudFormation publishes these types, and `tools/cloudformation_types.json` doesn't list",
+            "them yet. They come from AWS's list, not from the LLM. Once reviewed, run",
+            "`python tools/monitor_aws_changes.py --source cloudformation --update-snapshot`, and in",
+            "that file set the class of each type the ontology models. Later proposals don't repeat a",
+            "type that a proposal file already lists.",
+            "",
+        ]
+        classes: dict[str, set] = {}
+        for name, class_name in known.items():
+            if class_name:
+                classes.setdefault(cloudformation.service_of(name), set()).add(class_name)
+        for service, names in cloudformation.by_service(new_types).items():
+            modeled = ", ".join(f"`{c}`" for c in sorted(classes.get(service, ()))) or "none"
+            lines.append(f"- **{service}** (classes now: {modeled})")
+            lines.extend(f"  - `{name}`" for name in names)
+        lines.append("")
+    if withdrawn:
+        lines += [
+            WITHDRAWN_TYPES_HEADING,
+            "",
+            "The ontology has a class for each of these types, and AWS's list no longer has them.",
+            "Check whether AWS has retired the resource and the class should be deprecated.",
+            "`--update-snapshot` keeps the class under `withdrawn` in",
+            "`tools/cloudformation_types.json`, and restores it if AWS lists the type again.",
+            "",
+        ]
+        lines.extend(f"- `{name}` (class `{withdrawn[name]}`)" for name in sorted(withdrawn))
+        lines.append("")
+    return lines
 
 
 def write_proposal(
     findings: list[dict], output_dir: Path, pid: str, cloudformation_lines: list[str] | None = None
 ) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
-    out_path = output_dir / f"{pid}-monitor-findings.md"
+    out_path = proposal_file(output_dir, pid)
 
     lines = [
         f"# Ontology Coverage Proposal — {pid}",
@@ -273,10 +318,29 @@ def main() -> int:
     monitor = AWSChangeMonitor()
     try:
         changes = monitor.monitor_whats_new(days=args.days)
-        new_types = monitor.monitor_cloudformation_resources()["new_types"]
     except RuntimeError as e:
         logging.error("%s", e)
         return 1
+    try:
+        coverage = monitor.monitor_cloudformation_resources()
+    except RuntimeError as e:
+        logging.error("%s", e)
+        return 1
+    output_dir = project_root / args.output_dir
+    pid = proposal_id()
+    proposed = already_proposed(output_dir, proposal_file(output_dir, pid))
+    new_types = [n for n in coverage["new_types"] if n not in proposed[NEW_TYPES_HEADING]]
+    withdrawn = {
+        name: class_name
+        for name, class_name in coverage["withdrawn_modeled_types"].items()
+        if name not in proposed[WITHDRAWN_TYPES_HEADING]
+    }
+    skipped = len(coverage["new_types"]) - len(new_types)
+    skipped += len(coverage["withdrawn_modeled_types"]) - len(withdrawn)
+    if skipped:
+        logging.info(
+            "%d CloudFormation type(s) are already in a proposal in %s", skipped, output_dir
+        )
 
     new_findings = []
     if changes:
@@ -285,26 +349,22 @@ def main() -> int:
         result = call_llm(build_prompt(changes, covered, roadmap))
         new_findings = [f for f in result["findings"] if f["is_new"]]
 
-    if not new_findings and not new_types:
+    if not new_findings and not new_types and not withdrawn:
         logging.info(
             "Nothing new among %d announcements and CloudFormation's resource types", len(changes)
         )
         set_github_output("findings", "false")
         return 0
 
-    pid = proposal_id()
-    cloudformation_lines = (
-        cloudformation_section(new_types, cloudformation.load_snapshot()["types"])
-        if new_types
-        else None
+    cloudformation_lines = cloudformation_section(
+        new_types, withdrawn, cloudformation.load_snapshot()["types"]
     )
-    out_path = write_proposal(
-        new_findings, project_root / args.output_dir, pid, cloudformation_lines
-    )
+    out_path = write_proposal(new_findings, output_dir, pid, cloudformation_lines)
     logging.info(
-        "Wrote %d finding(s) and %d new CloudFormation type(s) to %s",
+        "Wrote %d finding(s), %d new and %d withdrawn CloudFormation type(s) to %s",
         len(new_findings),
         len(new_types),
+        len(withdrawn),
         out_path,
     )
     set_github_output("findings", "true")

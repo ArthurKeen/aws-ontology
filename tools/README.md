@@ -85,7 +85,8 @@ python tools/monitor_aws_changes.py --source whats-new --output changes.json
 [resource types AWS publishes](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resource-type-schemas.html)
 for us-east-1 and compares them with `cloudformation_types.json`. That file lists every known type with
 the ontology class that models it, or `null`. The command reports types added or withdrawn since the
-file was updated, and how much of the list the ontology covers.
+file was updated, and how much of the list the ontology covers. With `--update-snapshot`, a withdrawn
+type that has a class keeps it under `withdrawn`, and gets it back if AWS lists the type again.
 
 ```bash
 # Compare; the JSON report lists every uncovered type by service
@@ -97,7 +98,7 @@ python tools/monitor_aws_changes.py --source cloudformation --update-snapshot
 
 When you add a class to the ontology, set it for its CloudFormation type in `cloudformation_types.json`.
 Not every class has one: S3 objects, for example, are not a CloudFormation type. If the list can't be
-read, or lacks most known types, the command fails.
+read, or lacks more than a twentieth of the known types, the command fails.
 
 `--source api-docs` is a placeholder that checks nothing. It logs a warning that it is not
 implemented, and JSON reports list it under `not_checked`.

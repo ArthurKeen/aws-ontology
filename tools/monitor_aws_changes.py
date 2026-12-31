@@ -140,7 +140,8 @@ class AWSChangeMonitor:
         """Compare the resource types CloudFormation publishes with the ontology's coverage.
 
         Raises RuntimeError if the list can't be read. With update_snapshot, records the current
-        types in tools/cloudformation_types.json; new ones are added without a class.
+        types in tools/cloudformation_types.json; new ones are added without a class, and a
+        withdrawn one that has a class keeps it under "withdrawn".
         """
         logging.info("Comparing CloudFormation resource types with the ontology...")
         snapshot = cloudformation.load_snapshot()
@@ -151,13 +152,8 @@ class AWSChangeMonitor:
             len(result["new_types"]),
             len(result["withdrawn_types"]),
         )
-        for name in result["withdrawn_types"]:
-            if snapshot["types"][name]:
-                logging.warning(
-                    "CloudFormation no longer lists %s, modeled by %s",
-                    name,
-                    snapshot["types"][name],
-                )
+        for name, class_name in result["withdrawn_modeled_types"].items():
+            logging.warning("CloudFormation no longer lists %s, modeled by %s", name, class_name)
         if update_snapshot:
             cloudformation.save_snapshot(current, snapshot)
         return result

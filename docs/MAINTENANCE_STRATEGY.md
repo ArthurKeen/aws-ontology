@@ -51,7 +51,8 @@ python tools/monitor_aws_changes.py --source whats-new --days 7
 Announcements show what AWS has just released, not what the ontology lacks. So each run also compares the
 resource types CloudFormation publishes with
 [`tools/cloudformation_types.json`](../tools/cloudformation_types.json), and the proposal lists the types
-that file doesn't have yet. Every run lists them again until someone reviews them and updates the file.
+that file doesn't have yet, and the types with a class that AWS no longer lists. Each is proposed once:
+a run leaves out the types that a merged or open proposal already lists.
 If CloudFormation's list can't be read, the run fails; re-running it later loses nothing from that list.
 
 ```bash
