@@ -377,7 +377,7 @@ class TestOntologyQuality(BaseOntologyTest):
         )
 
     def test_identity_center_group_membership(self):
-        """An Identity Center user is a member of Identity Center groups, not through memberOf."""
+        """REQ-056: an Identity Center user is a member of Identity Center groups, not through memberOf."""
         self.assert_relationships(
             {"memberOfIdentityCenterGroup": ("IdentityCenterUser", "IdentityCenterGroup", None)}
         )

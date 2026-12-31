@@ -524,7 +524,7 @@ class TestExamplesValidation(BaseOntologyTest):
         self.assertEqual(checked, {True, False})
 
     def test_identity_center_group_member_reaches_the_provisioned_role(self):
-        """The graph leads from a user through a group's assignment to the role, and no other way."""
+        """REQ-056: the graph leads from a user through a group's assignment to the role, and no other way."""
         aws = self.aws
         user = aws["SamLeeSSOUser"]
         self.assertFalse(set(self.examples.subjects(aws["assignsPrincipal"], user)))
