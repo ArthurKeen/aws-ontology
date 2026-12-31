@@ -541,6 +541,37 @@ class TestCodeBuildQuickSightShapesRejectBadData(ShapeCases):
         self.assertFalse(self.violations(found, "Max"))
 
 
+class TestIdentityCenterGroupShapesRejectBadData(ShapeCases):
+    """The shapes for Identity Center group membership fire on bad data."""
+
+    def test_only_users_are_members_and_only_of_identity_center_groups(self):
+        found = self.results(
+            ":Group a :IdentityCenterGroup . :Outer a :IdentityCenterGroup . "
+            ":IamGroup a :IAMGroup . "
+            ":Good a :IdentityCenterUser ; :memberOfIdentityCenterGroup :Group, :Outer . "
+            ":Nested a :IdentityCenterGroup ; :memberOfIdentityCenterGroup :Outer . "
+            ":IamUser a :IAMUser ; :memberOfIdentityCenterGroup :Group . "
+            ":WrongGroup a :IdentityCenterUser ; :memberOfIdentityCenterGroup :IamGroup . "
+        )
+        shape = "IdentityCenterGroupMemberShape"
+        for node in ("Nested", "IamUser"):
+            self.assertIn((node, None, "Violation", shape), found)
+        self.assertIn(("WrongGroup", "memberOfIdentityCenterGroup", "Violation", shape), found)
+        self.assertFalse(self.from_shape(found, "Good", shape))
+
+    def test_an_identity_center_user_is_in_no_iam_group(self):
+        found = self.results(
+            ":IamGroup a :IAMGroup . :Group a :IdentityCenterGroup . "
+            ":Mixed a :IdentityCenterUser ; :memberOf :IamGroup . "
+            ":Good a :IdentityCenterUser ; :memberOfIdentityCenterGroup :Group . "
+            ":IamUser a :IAMUser ; :memberOf :IamGroup . "
+        )
+        shape = "IdentityCenterUserShape"
+        self.assertIn(("Mixed", "memberOf", "Violation", shape), found)
+        for node in ("Good", "IamUser"):
+            self.assertFalse(self.from_shape(found, node, shape))
+
+
 class TestIdentityCenterRoleShapesRejectBadData(ShapeCases):
     """REQ-057: the shapes for an account assignment and the IAM role it provisions fire on bad data."""
 

@@ -46,6 +46,7 @@ ARN_FORMATS = {
     "IdentityCenterInstance": ("arn:${Partition}:sso:::instance/${InstanceId}",),
     "PermissionSet": ("arn:${Partition}:sso:::permissionSet/${InstanceId}/${PermissionSetId}",),
     "IdentityCenterUser": ("arn:${Partition}:identitystore:::user/${UserId}",),
+    "IdentityCenterGroup": ("arn:${Partition}:identitystore:::group/${GroupId}",),
     "AWSAccount": (
         "arn:${Partition}:organizations::${Account}:account/o-${OrganizationId}/${AccountId}",
     ),

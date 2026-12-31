@@ -1962,6 +1962,12 @@ prov:invalidatedAtTime a owl:DatatypeProperty ;
     rdfs:domain :AccountAssignment ;
     rdfs:range :IAMRole .
 
+:memberOfIdentityCenterGroup a owl:ObjectProperty ;
+    rdfs:label "member of Identity Center group" ;
+    rdfs:comment "Relates an Identity Center user to a group of the same Identity Center directory. An account assignment made to the group gives its members the access. Only users are members: Identity Center doesn't support a group within a group. Distinct from memberOf, which relates IAM users to IAM groups. See https://docs.aws.amazon.com/singlesignon/latest/IdentityStoreAPIReference/API_CreateGroupMembership.html" ;
+    rdfs:domain :IdentityCenterUser ;
+    rdfs:range :IdentityCenterGroup .
+
 ### Property hierarchy refinements
 # Ties existing specific relationships to the generic cross-cutting properties
 # (contains/uses/dependsOn) so transitive/general-purpose queries over the

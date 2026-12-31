@@ -2,7 +2,7 @@
 
 ## 🎯 Overview
 
-This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,890 triples** across **217 classes** and **354 properties**, including the 4 classes and 5 properties it uses from PROV-O.
+This guide helps you explore the enhanced AWS Ontology using Protégé, the premier OWL ontology editor. Your ontology contains **2,895 triples** across **217 classes** and **355 properties**, including the 4 classes and 5 properties it uses from PROV-O.
 
 ## 🚀 Getting Started
 
@@ -36,13 +36,13 @@ To see the example instances too, open `ontology/examples.ttl` instead: it impor
 - **Access Provenance**: `AccessFinding`, `AccessEvaluation`
 - **Payment Cryptography**: `PaymentCryptographyKey`, `PaymentCryptographyAlias`
 
-### Object Properties (199 Properties)
+### Object Properties (200 Properties)
 - **Container Relationships**: `runsOnCluster`, `hasTaskDefinition`, `usesContainerImage`
 - **API Relationships**: `hasStage`, `triggersStepFunction`, `publishesToTopic`
 - **Temporal Relationships**: `createdBefore`, `replacedBy`, `migratedFrom`, `succeeds`
 - **Cost Relationships**: `incursChargeFor`, `optimizedBy`, `allocatesCostTo`
 - **Compliance Relationships**: `compliesWith`, `auditedBy`, `controlledBy`
-- **Identity Center Relationships**: `assignsPrincipal`, `assignsPermissionSet`, `assignsToAccount`, `provisionsRole`
+- **Identity Center Relationships**: `assignsPrincipal`, `assignsPermissionSet`, `assignsToAccount`, `provisionsRole`, `memberOfIdentityCenterGroup`
 - **Access Provenance**: `reportsPrincipal`, `reportsResource`, `prov:wasGeneratedBy`, `prov:wasDerivedFrom`, `prov:wasAssociatedWith`
 - **Deployment Relationships**: `provisionsResource`, `deploysStack`, `evaluatesComplianceOf`, `usesBuildProject`
 - **Analytics Relationships**: `usesDataSource`, `usesDataSet`, `connectsToDataStore`, `configuredFromTable`, `memberOfCollaboration`
@@ -157,9 +157,9 @@ SELECT ?property WHERE {
 ## 📈 Ontology Metrics Validation
 
 Your ontology should show:
-- **Total Triples**: 2,890
+- **Total Triples**: 2,895
 - **Classes**: 217
-- **Object Properties**: 199
+- **Object Properties**: 200
 - **Data Properties**: 155
 
 ## 🔍 Troubleshooting

@@ -942,8 +942,30 @@
     :provisionsRole :AdminPermissionSetRole ;
     :environment "production" .
 
+# A group of the Identity Center directory. Its assignment gives each member the same access as
+# Jane Doe's, through the same role: Identity Center keeps one role per permission set in an account.
+:SecurityAuditorsSSOGroup rdf:type :IdentityCenterGroup ;
+    rdfs:label "Security Auditors (SSO Group)" ;
+    :arn "arn:aws:identitystore:::group/a1b2c3d4-5678-90ab-cdef-111122223333" ;
+    :environment "production" .
+
+:SamLeeSSOUser rdf:type :IdentityCenterUser ;
+    rdfs:label "Sam Lee (SSO User)" ;
+    :arn "arn:aws:identitystore:::user/a1b2c3d4-5678-90ab-cdef-444455556666" ;
+    :memberOfIdentityCenterGroup :SecurityAuditorsSSOGroup ;
+    :environment "production" .
+
+:AuditorsAssignmentToProdAccount rdf:type :AccountAssignment ;
+    rdfs:label "Security Auditors Assignment to Production Account" ;
+    :assignsPermissionSet :AdminPermissionSet ;
+    :assignsPrincipal :SecurityAuditorsSSOGroup ;
+    :assignsToAccount :ProductionAccount ;
+    :provisionsRole :AdminPermissionSetRole ;
+    :environment "production" .
+
 # The role Identity Center created in the production account for AdminPermissionSet, with the
-# permission set's policies attached. Jane Doe's access runs through it.
+# permission set's policies attached. Jane Doe's access runs through it, and so does the access
+# of the Security Auditors group's members.
 :AdminPermissionSetRole rdf:type :IAMRole ;
     rdfs:label "Admin Permission Set Role (Production Account)" ;
     :arn "arn:aws:iam::123456789012:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_AdminPermissionSet_1234567890abcdef" ;
