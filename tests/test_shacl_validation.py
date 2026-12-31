@@ -542,7 +542,7 @@ class TestCodeBuildQuickSightShapesRejectBadData(ShapeCases):
 
 
 class TestIdentityCenterGroupShapesRejectBadData(ShapeCases):
-    """The shapes for Identity Center group membership fire on bad data."""
+    """REQ-057: the shapes for Identity Center group membership fire on bad data."""
 
     def test_only_users_are_members_and_only_of_identity_center_groups(self):
         found = self.results(

@@ -166,6 +166,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tools/import_to_arangodb.py` adds one beside every `canRead`, `canWrite` or other specific access
   level, so an AQL traversal finds access that was recorded only at that level. Code that calls
   ArangoRDF directly can use its `add_effective_access` function.
+- **PRD v2.14**: REQ-056 now covers `memberOfIdentityCenterGroup` and an example path from a user
+  through a group's account assignment to the role, and REQ-057 its SHACL rules. The tests from
+  #60 cite them.
 - **PRD v2.13**: REQ-045 now covers administrator groups, the import tool adding missing
   `hasEffectiveAccess` edges, and the SHACL check on what access points to. The tests from #51
   cite it.
