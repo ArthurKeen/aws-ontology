@@ -523,6 +523,20 @@ class TestExamplesValidation(BaseOntologyTest):
                 checked.add(over)
         self.assertEqual(checked, {True, False})
 
+    def test_identity_center_group_member_reaches_the_provisioned_role(self):
+        """The graph leads from a user through a group's assignment to the role, and no other way."""
+        aws = self.aws
+        user = aws["SamLeeSSOUser"]
+        self.assertFalse(set(self.examples.subjects(aws["assignsPrincipal"], user)))
+        groups = set(self.examples.objects(user, aws["memberOfIdentityCenterGroup"]))
+        self.assertTrue(groups, "SamLeeSSOUser is in no group")
+        roles = set()
+        for group in groups:
+            self.assertIn((group, RDF.type, aws["IdentityCenterGroup"]), self.examples)
+            for assignment in self.examples.subjects(aws["assignsPrincipal"], group):
+                roles |= set(self.examples.objects(assignment, aws["provisionsRole"]))
+        self.assertEqual(roles, {aws["AdminPermissionSetRole"]})
+
     def test_identity_center_user_reaches_the_provisioned_role(self):
         """REQ-056: the graph leads from an Identity Center user to the role that grants their access.
 

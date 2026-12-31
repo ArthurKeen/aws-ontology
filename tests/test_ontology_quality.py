@@ -376,6 +376,17 @@ class TestOntologyQuality(BaseOntologyTest):
             }
         )
 
+    def test_identity_center_group_membership(self):
+        """An Identity Center user is a member of Identity Center groups, not through memberOf."""
+        self.assert_relationships(
+            {"memberOfIdentityCenterGroup": ("IdentityCenterUser", "IdentityCenterGroup", None)}
+        )
+        # memberOf's domain is IAMUser, so a sub-property would make every member an IAM user.
+        self.assertNotIn(
+            (self.aws["memberOfIdentityCenterGroup"], RDFS.subPropertyOf, self.aws["memberOf"]),
+            self.graph,
+        )
+
     PRINCIPALS_WITHOUT_ARN = (
         "ServicePrincipal",
         "PublicPrincipal",

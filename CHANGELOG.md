@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Identity Center group membership.** `memberOfIdentityCenterGroup` (`IdentityCenterUser` →
+  `IdentityCenterGroup`) says which groups of the Identity Center directory a user is in, so the
+  graph can be followed from a user through a group's account assignment to the role that grants
+  the access; the `SamLeeSSOUser` example shows it. `memberOf` could not say this: it relates IAM
+  users to IAM groups. SHACL shapes report a group or an IAM user as the member, since Identity
+  Center [doesn't support nested groups](https://docs.aws.amazon.com/singlesignon/latest/userguide/users-groups-provisioning.html),
+  a target that isn't an Identity Center group, and an Identity Center user with an IAM `memberOf`.
+  Counts: 213 classes, 197 object properties, 153 datatype properties, 2,895 triples, 288 examples.
 - **CloudFormation coverage check.** `tools/monitor_aws_changes.py --source cloudformation` was a stub
   that compared seven fixed types. It now downloads the resource types AWS publishes and compares them
   with `tools/cloudformation_types.json`, which gives each of the 1,960 types of 2026-12-30 the class

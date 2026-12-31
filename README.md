@@ -10,8 +10,8 @@ A comprehensive semantic ontology for Amazon Web Services (AWS) resources and th
 The AWS Ontology is a semantic web resource that:
 
 - **Models 213 AWS classes** across compute, storage, networking, containers, API services, generative AI, workforce and consumer identity, governance, detective security, DNS, caching, analytics, IoT, email, payment cryptography, data collaboration, and deployment
-- **Defines 196 object properties and 153 datatype properties**, including temporal, cost, and compliance relationships
-- **Ships 285 example instances** with sanitized, realistic AWS configurations
+- **Defines 197 object properties and 153 datatype properties**, including temporal, cost, and compliance relationships
+- **Ships 288 example instances** with sanitized, realistic AWS configurations
 - **Is published in two synchronized serializations** (Turtle and RDF/XML), verified triple-for-triple identical
 - **Includes semantic constraints** (cardinality restrictions, disjoint categories, inverse and sub-properties) and SHACL shapes for closed-world validation of instance data
 - **Is verified in CI** by the HermiT OWL 2 DL reasoner (ontology + examples are consistent), SHACL validation, and a test suite
@@ -20,11 +20,11 @@ The AWS Ontology is a semantic web resource that:
 
 | Metric | Count |
 |--------|-------|
-| **Total Triples** | 2,890 |
+| **Total Triples** | 2,895 |
 | **Classes** | 213 |
-| **Object Properties** | 196 |
+| **Object Properties** | 197 |
 | **Datatype Properties** | 153 |
-| **Example Instances** | 285 |
+| **Example Instances** | 288 |
 
 Classes and properties count this ontology's own terms. It also declares the 4 classes and 5
 properties it uses from [PROV-O](https://www.w3.org/TR/prov-o/), which tools such as Protégé include.
@@ -165,7 +165,7 @@ graph TB
 - **Deployment & CI/CD**: CloudFormation (Stacks, StackSets, Change Sets), CodePipeline (Pipelines, Stages), CodeBuild (Projects, Builds, Report Groups)
 - **Analytics**: Glue (Databases, Tables, Crawlers, Jobs), Athena (WorkGroups, Data Catalogs, Query Executions), Kinesis (Streams, Firehose, Analytics Applications), EMR (Clusters, Steps, Notebooks), OpenSearch (Domains, Indexes, Serverless Collections), MSK Clusters, QuickSight (Data Sources, Datasets, Analyses, Dashboards), Clean Rooms (Collaborations, Memberships, Configured Tables, Analysis Templates)
 - **AI/Generative AI**: Bedrock Foundation Models, Agents, Knowledge Bases, Guardrails; SageMaker Notebooks, Training Jobs, Models, Endpoints
-- **Workforce Identity**: IAM Identity Center Instances, Permission Sets, Account Assignments (linked to the IAM role each one provisions)
+- **Workforce Identity**: IAM Identity Center Instances, Permission Sets, Account Assignments (linked to the IAM role each one provisions), users' group memberships
 - **Consumer Identity**: Cognito User/Identity Pools, Identity Providers (SAML/OIDC/social), IAM SAML/OIDC Providers
 - **Principals**: IAM identities, accounts and Identity Center users and groups, plus service, public, federated and canonical-user principals, which have no ARN
 - **Access Provenance**: access findings that record which tool worked out who can access what, when, and from which policies (PROV-O)
@@ -284,7 +284,7 @@ open ontology/aws.owl
 
 **Key Protégé Features:**
 - **Class Hierarchy**: Browse 213 AWS classes
-- **Object Properties**: Explore 196 relationship types
+- **Object Properties**: Explore 197 relationship types
 - **Reasoning**: Validate with HermiT reasoner
 - **OntoGraf**: Visualize relationships graphically
 - **SPARQL**: Test queries from our examples

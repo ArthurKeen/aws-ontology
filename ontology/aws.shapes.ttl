@@ -194,6 +194,32 @@
         sh:message "A role provisioned by Identity Center has an ARN of the form arn:aws:iam::<account>:role/aws-reserved/sso.amazonaws.com/[<region>/]AWSReservedSSO_<permission set>_<suffix>." ;
     ] .
 
+# Identity Center groups. The Identity Store API records a membership between a group and a
+# user, and Identity Center "doesn't support nested groups (A group within a group)".
+# https://docs.aws.amazon.com/singlesignon/latest/IdentityStoreAPIReference/API_CreateGroupMembership.html
+# https://docs.aws.amazon.com/singlesignon/latest/userguide/users-groups-provisioning.html
+:IdentityCenterGroupMemberShape a sh:NodeShape ;
+    sh:targetSubjectsOf :memberOfIdentityCenterGroup ;
+    sh:class :IdentityCenterUser ;
+    sh:severity sh:Violation ;
+    sh:message "Only an Identity Center user is a member of an Identity Center group. A group can't be a member of a group, and an IAM user's groups use memberOf." ;
+    sh:property [
+        sh:path :memberOfIdentityCenterGroup ;
+        sh:class :IdentityCenterGroup ;
+        sh:severity sh:Violation ;
+        sh:message "memberOfIdentityCenterGroup must point to an Identity Center group." ;
+    ] .
+
+# An IAM group holds IAM users only.
+:IdentityCenterUserShape a sh:NodeShape ;
+    sh:targetClass :IdentityCenterUser ;
+    sh:property [
+        sh:path :memberOf ;
+        sh:maxCount 0 ;
+        sh:severity sh:Violation ;
+        sh:message "An Identity Center user is not a member of IAM groups. Use memberOfIdentityCenterGroup for its Identity Center groups." ;
+    ] .
+
 :S3BucketShape a sh:NodeShape ;
     sh:targetClass :S3Bucket ;
     sh:property [

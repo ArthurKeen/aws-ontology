@@ -3038,6 +3038,13 @@
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#CleanRoomsCollaboration"/>
     <rdfs:subPropertyOf rdf:resource="https://w3id.org/arango-solutions/aws-ontology#dependsOn"/>
   </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#memberOfIdentityCenterGroup">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:comment>Relates an Identity Center user to a group of the same Identity Center directory. An account assignment made to the group gives its members the access. Only users are members: Identity Center doesn't support a group within a group. Distinct from memberOf, which relates IAM users to IAM groups. See https://docs.aws.amazon.com/singlesignon/latest/IdentityStoreAPIReference/API_CreateGroupMembership.html</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IdentityCenterUser"/>
+    <rdfs:label>member of Identity Center group</rdfs:label>
+    <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IdentityCenterGroup"/>
+  </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#memory">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
     <rdfs:comment>Memory allocated to container or task in MB</rdfs:comment>
