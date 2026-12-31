@@ -49,8 +49,23 @@ To look at changes by hand:
 python tools/monitor_aws_changes.py --source whats-new --days 7
 ```
 
-Tracking CloudFormation resource types (`--source cloudformation`) and API documentation
-(`--source api-docs`) is not implemented yet. Both options run, but neither finds real changes.
+Announcements show what AWS has just released, not what the ontology lacks. So each run also compares the
+resource types CloudFormation publishes with
+[`tools/cloudformation_types.json`](../tools/cloudformation_types.json), and the proposal lists the types
+that file doesn't have yet, and the types with a class that AWS no longer lists. Each is proposed once:
+a run leaves out the types that a merged or open proposal already lists.
+If CloudFormation's list can't be read, the run fails; re-running it later loses nothing from that list.
+
+```bash
+# New types, and how much of CloudFormation the ontology covers
+python tools/monitor_aws_changes.py --source cloudformation
+
+# Record the new types; then set the class of each one the ontology models
+python tools/monitor_aws_changes.py --source cloudformation --update-snapshot
+```
+
+Tracking API documentation (`--source api-docs`) is not implemented yet. The option runs, but finds
+nothing.
 
 ### 2.2 Manual Review Process
 - **Weekly Triage**: Review the monitor's proposal pull request
@@ -106,7 +121,8 @@ graph TD
 ### 4.2 Implementation Steps
 1. **Create GitHub Issue**: Document the change and rationale
 2. **Design Impact**: Identify affected classes, properties, examples
-3. **Update Ontology**: Edit `ontology/aws.ttl`, then regenerate `aws.owl` with `make sync-ttl-to-owl`
+3. **Update Ontology**: Edit `ontology/aws.ttl`, then regenerate `aws.owl` with `make sync-ttl-to-owl`.
+   For a new class, set it for its type in `tools/cloudformation_types.json`, if it has one
 4. **Update Examples**: Add/modify example instances
 5. **Run Tests**: Ensure all quality tests pass
 6. **Update Documentation**: README, PRD, comments, and a CHANGELOG entry under `[Unreleased]`

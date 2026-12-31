@@ -4,13 +4,14 @@ AWS Change Monitoring Tool
 
 Monitors various AWS sources for changes that might affect the ontology:
 - AWS What's New RSS feed
-- CloudFormation resource types (not implemented)
+- CloudFormation resource types, compared with tools/cloudformation_types.json
 - API documentation changes (not implemented)
 - Service announcements
 
 Usage:
     python tools/monitor_aws_changes.py --source whats-new --days 7
-    python tools/monitor_aws_changes.py --source cloudformation --compare
+    python tools/monitor_aws_changes.py --source cloudformation
+    python tools/monitor_aws_changes.py --source cloudformation --update-snapshot
     python tools/monitor_aws_changes.py --source all --output report.json
 """
 
@@ -30,6 +31,7 @@ import feedparser
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
+from utils import cloudformation
 from utils.cli_common import create_base_parser, handle_keyboard_interrupt
 from utils.logging_config import setup_tool_logging
 
@@ -37,7 +39,7 @@ FEED_URL = "https://aws.amazon.com/new/feed/"
 FEED_TIMEOUT = 30  # seconds without a reply; feedparser's own fetch has no timeout
 
 # Sources that run but don't check AWS yet; reports list them under "not_checked".
-PLACEHOLDER_SOURCES = ("cloudformation", "api-docs")
+PLACEHOLDER_SOURCES = ("api-docs",)
 
 
 class AWSChangeMonitor:
@@ -134,47 +136,43 @@ class AWSChangeMonitor:
         logging.info(f"Found {len(recent_changes)} recent changes")
         return recent_changes
 
-    def monitor_cloudformation_resources(self, compare_with_cache: bool = True) -> dict:
-        """Monitor CloudFormation resource types (placeholder: compares a fixed list)."""
-        logging.warning(
-            "CloudFormation monitoring is not implemented; it only compares a fixed list of types"
+    def monitor_cloudformation_resources(self, update_snapshot: bool = False) -> dict:
+        """Compare the resource types CloudFormation publishes with the ontology's coverage.
+
+        Raises RuntimeError if the list can't be read. With update_snapshot, records the current
+        types in tools/cloudformation_types.json; new ones are added without a class, and a
+        withdrawn one that has a class keeps it under "withdrawn".
+        """
+        logging.info("Comparing CloudFormation resource types with the ontology...")
+        snapshot = cloudformation.load_snapshot()
+        current = cloudformation.fetch_types(snapshot["types"])
+        result = cloudformation.compare(current, snapshot)
+        logging.info(
+            "%d new and %d withdrawn CloudFormation resource types",
+            len(result["new_types"]),
+            len(result["withdrawn_types"]),
         )
-
-        cache_file = self.output_dir / "cf_resources_cache.json"
-
-        # Get current resource types
-        current_resources = self._get_cf_resource_types()
-
-        result = {
-            "total_resources": len(current_resources),
-            "timestamp": datetime.now().isoformat(),
-            "new_resources": [],
-            "source": "cloudformation",
-        }
-
-        if compare_with_cache and cache_file.exists():
-            try:
-                with open(cache_file) as f:
-                    cached_data = json.load(f)
-
-                cached_resources = set(cached_data.get("resources", []))
-                current_resources_set = set(current_resources)
-
-                new_resources = current_resources_set - cached_resources
-                result["new_resources"] = list(new_resources)
-                result["new_count"] = len(new_resources)
-
-                logging.info(f"Found {len(new_resources)} new CloudFormation resource types")
-            except Exception as e:
-                logging.warning(f"Error comparing with cache: {e}")
-
-        # Update cache
-        cache_data = {"resources": current_resources, "last_updated": datetime.now().isoformat()}
-
-        with open(cache_file, "w") as f:
-            json.dump(cache_data, f, indent=2)
-
+        for name, class_name in result["withdrawn_modeled_types"].items():
+            logging.warning("CloudFormation no longer lists %s, modeled by %s", name, class_name)
+        if update_snapshot:
+            cloudformation.save_snapshot(current, snapshot)
         return result
+
+    @staticmethod
+    def cloudformation_changes(result: dict) -> list[dict]:
+        """One change per service with new or withdrawn resource types."""
+        return [
+            {
+                "title": f"CloudFormation {verb} {service}: "
+                + ", ".join(name.split("::", 2)[2] for name in names),
+                "resource_types": names,
+                "services": [service],
+                "priority": "medium",
+                "source": "cloudformation",
+            }
+            for verb, key in (("added to", "new_types"), ("withdrew from", "withdrawn_types"))
+            for service, names in cloudformation.by_service(result[key]).items()
+        ]
 
     def monitor_api_docs(self, services: list[str] = None) -> list[dict]:
         """Monitor AWS API documentation for changes (placeholder: always returns no changes)."""
@@ -186,7 +184,11 @@ class AWSChangeMonitor:
         return []
 
     def generate_report(
-        self, changes: list[dict], output_file: str = None, not_checked: list[str] = None
+        self,
+        changes: list[dict],
+        output_file: str = None,
+        not_checked: list[str] = None,
+        coverage: dict = None,
     ) -> str:
         """Generate a comprehensive change report."""
         if output_file is None:
@@ -204,6 +206,8 @@ class AWSChangeMonitor:
             "high_priority_summary": [],
             "all_changes": changes,
         }
+        if coverage:
+            report["cloudformation_coverage"] = coverage
 
         # Analyze changes
         for change in changes:
@@ -285,6 +289,18 @@ class AWSChangeMonitor:
             for service, service_changes in sorted(by_service.items()):
                 print(f"  • {service}: {len(service_changes)} changes")
 
+    def print_coverage(self, coverage: dict):
+        """Print how much of CloudFormation's list the ontology covers."""
+        gaps = coverage["services_without_classes"]
+        print("\nCloudFormation coverage:")
+        print(f"  • {coverage['covered_types']} of {coverage['total_types']} resource types")
+        print(
+            f"  • {coverage['covered_services']} of {coverage['total_services']} services have "
+            "at least one class"
+        )
+        if gaps:
+            print(f"  • Largest services with none: {', '.join(gaps[:10])}")
+
     def _extract_services(self, text: str) -> list[str]:
         """Extract AWS service names from text."""
         text_lower = text.lower()
@@ -364,24 +380,6 @@ class AWSChangeMonitor:
 
         return "low"
 
-    def _get_cf_resource_types(self) -> list[str]:
-        """Get current CloudFormation resource types (placeholder)."""
-        # This is a simplified placeholder
-        # Real implementation would query CloudFormation documentation or APIs
-
-        # Common AWS resource types that might be monitored
-        sample_resources = [
-            "AWS::EC2::Instance",
-            "AWS::S3::Bucket",
-            "AWS::IAM::Role",
-            "AWS::IAM::Policy",
-            "AWS::Lambda::Function",
-            "AWS::RDS::DBInstance",
-            "AWS::DynamoDB::Table",
-        ]
-
-        return sample_resources
-
 
 @handle_keyboard_interrupt
 def main():
@@ -402,16 +400,22 @@ def main():
     parser.add_argument("--services", nargs="+", help="Specific services to monitor (for api-docs)")
     parser.add_argument("--output", help="Output file for detailed report")
     parser.add_argument(
-        "--compare", action="store_true", help="Compare with cached data (for cloudformation)"
+        "--update-snapshot",
+        action="store_true",
+        help="Record the current resource types in tools/cloudformation_types.json "
+        "(for cloudformation)",
     )
 
     args = parser.parse_args()
+    if args.update_snapshot and args.source not in ("cloudformation", "all"):
+        parser.error("--update-snapshot needs --source cloudformation or all")
 
     # Set up logging
     setup_tool_logging("monitor_aws_changes", args.verbose)
 
     monitor = AWSChangeMonitor()
     all_changes = []
+    coverage = None
 
     try:
         if args.source in ["whats-new", "all"]:
@@ -419,17 +423,8 @@ def main():
             all_changes.extend(changes)
 
         if args.source in ["cloudformation", "all"]:
-            cf_result = monitor.monitor_cloudformation_resources(args.compare)
-            # Convert CF result to change format
-            if cf_result.get("new_resources"):
-                cf_change = {
-                    "title": "New CloudFormation Resources Detected",
-                    "description": f"Found {len(cf_result['new_resources'])} new resource types",
-                    "new_resources": cf_result["new_resources"],
-                    "priority": "medium",
-                    "source": "cloudformation",
-                }
-                all_changes.append(cf_change)
+            coverage = monitor.monitor_cloudformation_resources(args.update_snapshot)
+            all_changes.extend(monitor.cloudformation_changes(coverage))
 
         if args.source in ["api-docs", "all"]:
             api_changes = monitor.monitor_api_docs(args.services)
@@ -438,12 +433,14 @@ def main():
         # Generate report
         if args.output:
             not_checked = [s for s in PLACEHOLDER_SOURCES if args.source in (s, "all")]
-            monitor.generate_report(all_changes, args.output, not_checked)
+            monitor.generate_report(all_changes, args.output, not_checked, coverage)
 
         # Print summary. A placeholder source alone checks nothing, so finding nothing is not
         # "no significant changes".
         if not args.quiet and (all_changes or args.source not in PLACEHOLDER_SOURCES):
             monitor.print_summary(all_changes)
+        if not args.quiet and coverage:
+            monitor.print_coverage(coverage)
 
     except Exception as e:
         print(f"❌ Error during monitoring: {e}", file=sys.stderr)

@@ -171,7 +171,6 @@ class OntologyScheduler:
                 "all",
                 "--days",
                 "7",
-                "--compare",
                 "--output",
                 str(report_file),
             ]

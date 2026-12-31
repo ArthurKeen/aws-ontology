@@ -350,9 +350,14 @@ The [ontology coverage monitor](.github/workflows/ontology-monitor.yml) runs twi
 It compares AWS's "What's New" announcements with the PRD's scope and opens a pull request proposing
 additions for review. It needs an API key: see [Environment Variables](docs/ENVIRONMENT_VARIABLES.md).
 
+It also lists resource types that CloudFormation has newly published.
+
 ```bash
 # List recent AWS announcements locally (no API key needed)
 make monitor-changes
+
+# Compare CloudFormation's resource types with the ontology
+python tools/monitor_aws_changes.py --source cloudformation
 ```
 
 ## Use Cases

@@ -148,9 +148,12 @@ python tools/monitor_aws_changes.py --source all --output my_report.json
 python tools/monitor_aws_changes.py --source whats-new --quiet --output changes.json
 ```
 
-Two sources are placeholders: `--source cloudformation` compares a fixed list of resource types, so it
-finds nothing new, and `--source api-docs` checks nothing. Both log a warning that they are not
-implemented, and JSON reports list them under `not_checked`.
+To compare CloudFormation's published resource types with the ontology, use `--source cloudformation`.
+It lists the types added or withdrawn since `tools/cloudformation_types.json` was last updated, and
+how many types and services the ontology covers; `--output` saves the full list of uncovered types.
+
+`--source api-docs` is a placeholder that checks nothing. It logs a warning that it is not
+implemented, and JSON reports list it under `not_checked`.
 
 ### Interpreting Monitoring Results
 

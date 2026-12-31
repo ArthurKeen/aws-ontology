@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **CloudFormation coverage check.** `tools/monitor_aws_changes.py --source cloudformation` was a stub
+  that compared seven fixed types. It now downloads the resource types AWS publishes and compares them
+  with `tools/cloudformation_types.json`, which gives each of the 1,960 types of 2026-12-30 the class
+  that models it, or none: the ontology covers 179 types, in 75 of 313 services. The ontology coverage
+  monitor lists newly published types in its proposals, and types with a class that AWS has stopped
+  listing. It lists each once: a type that a merged or open proposal already lists is left out. It
+  fails if the list can't be read, has a malformed name, or lacks more than a twentieth of the
+  known types. `--update-snapshot` records new types, and keeps the class of a withdrawn type in
+  case AWS lists it again. The `--compare` option, which used a local cache, is gone.
 - The ontology coverage monitor (`tools/propose_ontology_updates.py`) can use OpenAI: set an
   `OPENAI_API_KEY` repository secret, and optionally an `OPENAI_MODEL` variable (default
   `gpt-5.5`). Claude is still used when `ANTHROPIC_API_KEY` is set.
@@ -282,8 +291,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deprecated terms.
 - `tools/monitor_aws_changes.py` no longer counts its unimplemented `api-docs` source as changes.
   `--source all`, which `make monitor-weekly` and `make monitor-all` use, reported one "Unknown"
-  change per service. It and the `cloudformation` placeholder now log a warning that they are not
-  implemented, no longer print "No significant changes detected" when run alone, and are listed
+  change per service. It now logs a warning that it is not implemented, no longer prints
+  "No significant changes detected" when run alone, and is listed
   under `not_checked` in JSON reports.
 - `make install-deps` installs `owlready2` when it falls back to pip. Without it, the HermiT
   consistency test was skipped.

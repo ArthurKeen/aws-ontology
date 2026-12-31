@@ -52,7 +52,8 @@ required in CI). The ArangoDB import test runs when `ARANGO_TEST_HOST` is set โ€
    uv run python tools/sync_formats.py check
    uv run pytest
    ```
-8. Add a `CHANGELOG.md` entry under `[Unreleased]`.
+8. For a new class, set it for its type in `tools/cloudformation_types.json`, if CloudFormation has one.
+9. Add a `CHANGELOG.md` entry under `[Unreleased]`.
 
 Removing or renaming a class or property is a breaking change: mark it `owl:deprecated true`
 first and keep it for at least six months and one minor release ([PRD ยง10](docs/PRD.md)).
