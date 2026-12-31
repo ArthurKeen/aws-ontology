@@ -2559,15 +2559,15 @@
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasPolicy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:comment>Relates IAM entities (users, roles, groups) to their attached policies</rdfs:comment>
+    <rdfs:comment>Relates IAM identities (users, groups, roles) and Identity Center permission sets to their attached policies</rdfs:comment>
     <rdfs:label>has policy</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMPolicy"/>
     <owl:equivalentProperty rdf:resource="https://w3id.org/arango-solutions/aws-ontology#hasPolicyAttachment"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/arango-solutions/aws-ontology#hasPolicyAttachment">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
-    <rdfs:comment>Relates IAM identities (users, groups, roles) to their attached policies</rdfs:comment>
-    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMIdentity"/>
+    <rdfs:comment>Relates IAM identities (users, groups, roles) and Identity Center permission sets to their attached policies</rdfs:comment>
+    <rdfs:domain rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IdentityResource"/>
     <rdfs:label>has policy attachment</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/arango-solutions/aws-ontology#IAMPolicy"/>
   </rdf:Description>

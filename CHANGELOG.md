@@ -294,6 +294,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   change per service. It now logs a warning that it is not implemented, no longer prints
   "No significant changes detected" when run alone, and is listed
   under `not_checked` in JSON reports.
+- **A permission set is no longer inferred to be an IAM identity.** `hasPolicyAttachment` had the
+  domain `IAMIdentity`, and it is equivalent to `hasPolicy`, which every `PermissionSet` must have.
+  A reasoner therefore put `PermissionSet` under `IAMIdentity` and `Principal`, although a
+  [permission set](https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html)
+  is a collection of policies. The domain is now `IdentityResource`, which covers both. Having a
+  `hasPolicyAttachment` value no longer implies being an `IAMIdentity`. A new test fails when a
+  reasoner infers a parent class that the ontology doesn't state.
 - `make install-deps` installs `owlready2` when it falls back to pip. Without it, the HermiT
   consistency test was skipped.
 - **ARNs for API Gateway resources and methods, CodePipeline stages and Config recorders.** The
