@@ -25,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fails if the list can't be read, has a malformed name, or lacks more than a twentieth of the
   known types. `--update-snapshot` records new types, and keeps the class of a withdrawn type in
   case AWS lists it again. The `--compare` option, which used a local cache, is gone.
+- The ontology coverage monitor can use [Meta's Model API](https://dev.meta.ai/docs/): set a
+  `MODEL_API_KEY` repository secret, and optionally a `META_MODEL` variable (default
+  `muse-spark-1.3`). With several keys set, Claude is used before OpenAI and OpenAI before Meta,
+  unless a new `MONITOR_PROVIDER` variable (`claude`, `openai` or `meta`) names one. A named
+  provider whose key is missing fails the run; the monitor never falls back to another. It now
+  also checks that the answer has every field a proposal is written from, whichever provider
+  gave it, and logs which provider it asked. The tests run the real OpenAI SDK against a
+  stand-in server, so CI installs the `monitor` dependency group.
 - The ontology coverage monitor (`tools/propose_ontology_updates.py`) can use OpenAI: set an
   `OPENAI_API_KEY` repository secret, and optionally an `OPENAI_MODEL` variable (default
   `gpt-5.5`). Claude is still used when `ANTHROPIC_API_KEY` is set.

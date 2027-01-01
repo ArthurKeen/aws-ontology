@@ -8,11 +8,13 @@ name: Ontology coverage monitor
 # type that a merged or open proposal already lists is not proposed again. Never touches
 # ontology/aws.ttl directly — see tools/propose_ontology_updates.py.
 #
-# Requires an OPENAI_API_KEY or ANTHROPIC_API_KEY repo secret (Claude is used if
-# both are set). Without one, this workflow fails loudly on every scheduled run
+# Requires an ANTHROPIC_API_KEY (Claude), OPENAI_API_KEY (OpenAI) or MODEL_API_KEY
+# (Meta's Model API) repo secret. If several are set, the first in that order is
+# used, unless a MONITOR_PROVIDER repo variable names one: claude, openai or meta.
+# Without a usable key, this workflow fails loudly on every scheduled run
 # rather than silently doing nothing — add a secret (Settings -> Secrets and
-# variables -> Actions) to enable it. An optional OPENAI_MODEL repo variable
-# overrides the default OpenAI model, and an optional MONITOR_ASSIGNEE variable
+# variables -> Actions) to enable it. Optional OPENAI_MODEL and META_MODEL repo
+# variables override the default models, and an optional MONITOR_ASSIGNEE variable
 # overrides who the PR is assigned to (default plosiewicz).
 
 on:
@@ -92,6 +94,9 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          META_MODEL: ${{ vars.META_MODEL }}
+          MONITOR_PROVIDER: ${{ vars.MONITOR_PROVIDER }}
           DAYS: ${{ inputs.days || 8 }}
           SINCE: ${{ steps.last.outputs.since }}
         run: |
