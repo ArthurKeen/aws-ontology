@@ -5,7 +5,7 @@
 > a GitHub Actions workflow that runs on a schedule, uses an LLM to triage AWS "What's New"
 > announcements against the PRD's declared scope, and opens a PR with proposed additions — see
 > [`tools/propose_ontology_updates.py`](../tools/propose_ontology_updates.py) and
-> [`automation/README.md`](../automation/README.md). Requires an `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) repo secret.
+> [`automation/README.md`](../automation/README.md). Requires an `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `MODEL_API_KEY` (Meta) repo secret.
 > This guide is kept for reference; new setups should use the GitHub Actions workflow instead.
 >
 > **The daemon does not start.** `make schedule-daemon`, and the systemd and Docker options that run

@@ -41,8 +41,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # The monitor group brings the LLM SDKs that tests/test_monitor_providers.py runs for real
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --group monitor
       - name: Wait for ArangoDB
         run: |
           for i in $(seq 1 60); do
@@ -50,9 +51,10 @@ jobs:
             sleep 2
           done
           echo "ArangoDB did not become ready" && exit 1
-      - name: Run test suite (HermiT and ArangoDB import required)
+      - name: Run test suite (HermiT, ArangoDB import and the monitor's LLM SDKs required)
         env:
           REQUIRE_REASONER: "1"
+          REQUIRE_MONITOR_SDK: "1"
           ARANGO_TEST_HOST: http://127.0.0.1:8529
           ARANGO_PASSWORD: ci-only-password
         run: uv run pytest -v

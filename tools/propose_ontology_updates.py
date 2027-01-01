@@ -3,7 +3,7 @@
 Agentic ontology-update monitor.
 
 Checks the AWS "What's New" feed for services/features the ontology doesn't
-cover yet, using an LLM (Claude or OpenAI) to triage against the PRD's declared scope, and lists the
+cover yet, using an LLM (Claude, OpenAI or Meta) to triage against the PRD's declared scope, and lists the
 CloudFormation resource types added since tools/cloudformation_types.json was updated, and the ones
 with a class that AWS has withdrawn. A type that a proposal in the output directory already lists
 is not listed again. Writes a
@@ -12,8 +12,10 @@ classes are drafts for a human, or a future interactive session, to verify
 and integrate with the same rigor as every other addition in this repo: real
 ARN formats, domain/range checks, SHACL validation, tests).
 
-Requires ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (OpenAI; model from OPENAI_MODEL,
-default gpt-5.5). If both are set, Claude is used. Designed to run from .github/workflows/
+Requires ANTHROPIC_API_KEY (Claude), OPENAI_API_KEY (OpenAI; model from OPENAI_MODEL, default
+gpt-5.5) or MODEL_API_KEY (Meta's Model API; model from META_MODEL, default muse-spark-1.3). If
+several are set, the first in that order is used, unless MONITOR_PROVIDER names one: claude,
+openai or meta. Designed to run from .github/workflows/
 ontology-monitor.yml on a schedule; exits 0 with no output file when nothing
 new is found, so the workflow only opens a PR when there's something to review.
 Exits 1 if the feed can't be read, so the run fails instead of looking like a quiet week.
@@ -164,11 +166,86 @@ def call_openai(prompt: str) -> dict:
     return json.loads(response.output_text)
 
 
+META_BASE_URL = "https://api.meta.ai/v1"
+
+
+def call_meta(prompt: str) -> dict:
+    """Ask a Muse model through Meta's Model API, which takes OpenAI's Chat Completions requests.
+
+    Chat Completions, not Responses as for OpenAI: it is the one Meta documents in full for
+    structured output (https://dev.meta.ai/docs/structured-output). The key and the address are
+    passed explicitly, because the SDK would otherwise read OPENAI_API_KEY and OPENAI_BASE_URL.
+    """
+    from openai import OpenAI
+
+    client = OpenAI(base_url=META_BASE_URL, api_key=os.environ["MODEL_API_KEY"])
+    response = client.chat.completions.create(
+        model=os.getenv("META_MODEL") or "muse-spark-1.3",
+        max_completion_tokens=16000,
+        messages=[{"role": "user", "content": prompt}],
+        # No "strict": Meta constrains the output to the schema either way, and strict only adds a
+        # check of the schema itself, whose rules for a "string or null" type are not documented.
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": "findings", "schema": FINDINGS_SCHEMA},
+        },
+    )
+    choice = response.choices[0]
+    if getattr(choice.message, "refusal", None):
+        raise RuntimeError(f"Meta declined the request: {choice.message.refusal}")
+    if choice.finish_reason != "stop":
+        raise RuntimeError(f"Meta response ended with {choice.finish_reason!r}, not a full answer")
+    return json.loads(choice.message.content or "")
+
+
+# Each provider's key variable, in the order they are tried when MONITOR_PROVIDER is not set.
+PROVIDER_KEYS = {
+    "claude": "ANTHROPIC_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "meta": "MODEL_API_KEY",
+}
+
+
+def provider() -> str:
+    """The LLM provider to use: MONITOR_PROVIDER if it is set, else the first whose key is set.
+
+    Raises ValueError when no provider can be used, and never falls back from a named provider
+    to another: a run with a missing or wrong key fails instead of quietly spending on another.
+    """
+    named = (os.getenv("MONITOR_PROVIDER") or "").strip().lower()
+    if named:
+        if named not in PROVIDER_KEYS:
+            raise ValueError(
+                f"MONITOR_PROVIDER is {named!r}; it must be one of {', '.join(PROVIDER_KEYS)}"
+            )
+        if not os.getenv(PROVIDER_KEYS[named]):
+            raise ValueError(f"MONITOR_PROVIDER is {named}, but {PROVIDER_KEYS[named]} is not set")
+        return named
+    for name, key in PROVIDER_KEYS.items():
+        if os.getenv(key):
+            return name
+    raise ValueError(f"None of {', '.join(PROVIDER_KEYS.values())} is set")
+
+
+def check_findings(result: object) -> dict:
+    """Return the LLM's answer if it has the shape of FINDINGS_SCHEMA, else raise RuntimeError."""
+    required = FINDINGS_SCHEMA["properties"]["findings"]["items"]["required"]
+    findings = result.get("findings") if isinstance(result, dict) else None
+    if not isinstance(findings, list):
+        raise RuntimeError("The LLM's answer has no list of findings")
+    for finding in findings:
+        missing = [k for k in required if not isinstance(finding, dict) or k not in finding]
+        if missing:
+            raise RuntimeError(f"A finding in the LLM's answer lacks {', '.join(missing)}")
+    return result
+
+
 def call_llm(prompt: str) -> dict:
-    """Use Claude when ANTHROPIC_API_KEY is set, otherwise OpenAI."""
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return call_claude(prompt)
-    return call_openai(prompt)
+    """Ask the provider that provider() chooses, and check the shape of its answer."""
+    name = provider()
+    logging.info("Triaging announcements with %s", name)
+    call = {"claude": call_claude, "openai": call_openai, "meta": call_meta}[name]
+    return check_findings(call(prompt))
 
 
 def proposal_id() -> str:
@@ -328,8 +405,10 @@ def main() -> int:
 
     setup_tool_logging("propose_ontology_updates", args.verbose)
 
-    if not (os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY")):
-        logging.error("Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set")
+    try:
+        provider()  # before anything is downloaded
+    except ValueError as e:
+        logging.error("%s", e)
         return 1
 
     monitor = AWSChangeMonitor()

@@ -29,6 +29,9 @@ untracked `.env` file (`.env` is already in `.gitignore`).
 | `OPENAI_API_KEY` | OpenAI API key used to triage AWS "What's New" items. In GitHub Actions this comes from the `OPENAI_API_KEY` repository secret. |
 | `OPENAI_MODEL` | Optional. OpenAI model to use (default `gpt-5.5`). In GitHub Actions this comes from the `OPENAI_MODEL` repository variable. |
 | `ANTHROPIC_API_KEY` | Claude API key; an alternative to `OPENAI_API_KEY`, used instead of it when both are set. In GitHub Actions this comes from the `ANTHROPIC_API_KEY` repository secret. |
+| `MODEL_API_KEY` | Key for [Meta's Model API](https://dev.meta.ai/docs/) (Muse models); a third alternative, used when neither of the other two keys is set. In GitHub Actions this comes from the `MODEL_API_KEY` repository secret. |
+| `META_MODEL` | Optional. Meta model to use (default `muse-spark-1.3`). In GitHub Actions this comes from the `META_MODEL` repository variable. |
+| `MONITOR_PROVIDER` | Optional. `claude`, `openai` or `meta`: use this provider whichever other keys are set. Its own key must be set; the tool never falls back to another provider. In GitHub Actions this comes from the `MONITOR_PROVIDER` repository variable. |
 | `GITHUB_OUTPUT` | Set automatically by GitHub Actions; the tool writes its `findings`, `proposal_path` and `proposal_id` outputs there. |
 | `GITHUB_RUN_NUMBER`, `GITHUB_RUN_ATTEMPT` | Set automatically by GitHub Actions; they make each run's proposal file, branch and PR name unique. |
 
